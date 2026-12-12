@@ -104,7 +104,7 @@ object Timeline {
             val s = e.startTime.toInstant()
             val end = e.endTime?.toInstant() ?: if (e.isOngoing) nowI else s
             (s >= dayStart && s < dayEnd) || (s < dayStart && end > dayStart)
-        }.sortedByDescending { it.startTime }
+        }.sortedWith(compareByDescending<Event> { it.startTime.toInstant() }.thenByDescending { it.updatedAt })
 
         val sleeps = sleeps(events, nowI)
         // Awake period that ended when each sleep began, keyed by the entry that began it.

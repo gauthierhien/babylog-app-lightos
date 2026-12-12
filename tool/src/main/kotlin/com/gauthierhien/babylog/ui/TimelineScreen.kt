@@ -178,7 +178,7 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
             ongoing.filter { it.kind == EventType.BREASTFEEDING }.forEach { e ->
                 val d = e.duration(now.toOffsetDateTime()) ?: Duration.ZERO
                 val label = if (d >= Duration.ofMinutes(90)) "Still feeding? ${Format.duration(d)}"
-                else "Breastfeeding · ${Fields.sides(e, now.toOffsetDateTime()).orEmpty()}"
+                else listOfNotNull("Breastfeeding", e.side?.short, Format.duration(d)).joinToString(" · ")
                 LightText(
                     text = label,
                     variant = LightTextVariant.Copy,

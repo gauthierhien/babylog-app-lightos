@@ -218,7 +218,7 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
             it.copy(details = field.set(it.details, next))
         }
         Column(Modifier.fillMaxWidth()) {
-            LightText(text = field.label, variant = LightTextVariant.Detail, modifier = Modifier.padding(top = 1f.gridUnitsAsDp()))
+            LightText(text = "${field.label}:", variant = LightTextVariant.Detail, modifier = Modifier.padding(top = 1f.gridUnitsAsDp()))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LightText(
                     text = "–",
