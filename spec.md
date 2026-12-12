@@ -4,7 +4,7 @@ Tool LightOS pour Light Phone III. Journal des événements de la vie d'un béb�
 
 - Dossier : `~/Projects/babylog-app-lightos` (Mac mini), clone de `lightphone/light-sdk` 0.4.4 (remote `upstream`). Le code du tool vit uniquement dans `tool/`.
 - Dépôt : `gauthierhien/babylog-app-lightos` (privé, rendu public avant soumission).
-- Id du tool : `com.gauthierhien.babylog`. Linear : projet "Babylog App LightOS".
+- Id du tool : `com.gauthierhien.babylog`. Linear : projet "Babylog App LightOS" (P-GAU-27).
 - Rédigée le 2026-12-12. Toute modification ultérieure met à jour la section concernée et note la date.
 
 Légende : **[Fait]** constaté, **[Décision]** choix arrêté, **[Hypothèse]** à valider.
@@ -221,71 +221,71 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 
 ## 11. Stories
 
-Chaque story devient une issue Linear du projet "Babylog App LightOS". Estimation relative en points (1, 2, 3, 5, 8).
+Chaque story est une issue Linear du projet "Babylog App LightOS" (P-GAU-27). Estimation relative en points (1, 2, 3, 5, 8).
 
 ### Étape 2 : saisie et timeline
 
-**S1. Socle du tool et spikes** (3)
+**S1 (GAU-565). Socle du tool et spikes** (3)
 Valeur : un tool vide qui s'installe sur l'émulateur et le LP3, et les incertitudes du SDK levées.
 - `lighttool.toml` (id, label, aucune permission, `orientation = "portrait"`, `tool-manager-provider`), `AGENTS.md`, workflows Release désactivés après accord.
 - Spikes : localisation (`strings.xml` ou équivalent accepté par le plugin), grille ou liste de 11 entrées, reprise de `Pickers.kt`, `LightFileShare` et Tool Manager.
 - Critère : le tool s'ouvre sur l'émulateur LP3 et sur le téléphone, et chaque spike a une conclusion notée dans `AGENTS.md`.
 
-**S2. Modèle et stockage** (5)
+**S2 (GAU-566). Modèle et stockage** (5)
 Valeur : les données survivent et se sauvegardent.
 - Modèle des 11 types, sérialisation JSON, fichier par mois, écriture atomique, fichiers corrompus mis de côté, feuille Tool Manager sauvegardée.
 - Critère : section 7 "Persistance et sauvegarde" ; tests JVM sur lecture, écriture, changement d'heure et fichier corrompu.
 
-**S3. Écran Ajouter et événements ponctuels** (3)
+**S3 (GAU-567). Écran Ajouter et événements ponctuels** (3)
 Valeur : logger maintenant en 2 taps.
 - Liste des 11 types avec "il y a", création immédiate, valeurs par défaut reprises du dernier événement.
 - Critère : section 7 "Logger maintenant" ; règles 10 et 11.
 
-**S4. Événements en cours** (5)
+**S4 (GAU-568). Événements en cours** (5)
 Valeur : suivre une sieste, un réveil nocturne ou un allaitement en direct.
 - Démarrage, en-tête "en cours", `STOP`, `SWITCH` de côté, garde-fous (règles 1, 2), "Still napping?".
 - Critères : section 7 "Démarrer et arrêter une sieste" et "Allaitement par côté".
 
-**S5. Timeline du jour** (5)
+**S5 (GAU-569). Timeline du jour** (5)
 Valeur : la vue principale, lisible d'un coup d'œil.
 - Lignes, plages, séparateurs d'éveil et de sommeil, en-tête d'état, navigation jour par jour, état vide, plages à cheval sur minuit.
 - Critère : section 7 "Naviguer dans les jours" ; règles 5, 8, 9.
 
-**S6. Édition après coup** (5)
+**S6 (GAU-570). Édition après coup** (5)
 Valeur : corriger une heure ou un détail sans tout refaire.
 - Fiche par type, sélecteurs d'heure et de date, choix, quantités, note, suppression avec écran de confirmation, validations.
 - Critères : section 7 "Corriger un début", "Refuser une incohérence", "Supprimer" ; règles 3 et 4.
 
 ### Étape 3 : tendances et statistiques, test sur LP3
 
-**S7. Calculs statistiques** (5)
+**S7 (GAU-571). Calculs statistiques** (5)
 Valeur : des chiffres justes, testés.
 - Nuit, sommeil total, périodes d'éveil, moyennes par catégorie, exclusions (règles 6, 7, 13, 14), en Kotlin pur.
 - Critère : tests JVM sur un jeu de 14 jours écrit à la main, dont un changement d'heure.
 
-**S8. Écran Tendances** (5)
+**S8 (GAU-572). Écran Tendances** (5)
 Valeur : voir l'évolution sur une semaine ou un mois.
 - Catégories, période 7 / 30 jours, chiffres clés, barres `Canvas` avec moyenne pointillée, état "pas assez de données".
 - Critère : section 7 "Tendances" ; lisible en niveaux de gris.
 
-**S9. Réglages et À propos** (2)
+**S9 (GAU-573). Réglages et À propos** (2)
 Valeur : âge du bébé et unités adaptées.
 - Prénom, date de naissance, ml / oz, °C / °F, À propos (code source, confidentialité).
 - Critère : règle 12 ; changer d'unité ne modifie aucune donnée stockée.
 
-**S10. Test sur le Light Phone III** (3)
+**S10 (GAU-574). Test sur le Light Phone III** (3)
 Valeur : valider l'usage réel, la nuit, d'une main.
 - Installation via Tool Manager, une journée réelle loguée, backup vérifié, mesures de performance sur build release.
 - Critère : objectifs 1 à 3 de la section 1 vérifiés sur le téléphone ; bugs ouverts en issues.
 
 ### Étape 4 : finition et soumission
 
-**S11. Finition** (3)
+**S11 (GAU-575). Finition** (3)
 Valeur : un tool qui ressemble à LightOS.
 - Revue design avec Gauthier, icône, textes, cas limites de la section 8, build release.
 - Critère : aucune issue bloquante ouverte ; build release installée sur le LP3.
 
-**S12. Soumission Tool Library** (3)
+**S12 (GAU-576). Soumission Tool Library** (3)
 Valeur : distribution officielle.
 - README public, repo rendu public (accord de Gauthier), captures, fiche, soumission sur le tableau de bord Light, suivi des retours jusqu'à acceptation.
 - Critère : tool publié sur https://tools.thelightphone.com/.
