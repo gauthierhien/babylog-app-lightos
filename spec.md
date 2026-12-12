@@ -213,7 +213,7 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 
 ## 10. Questions ouvertes
 
-1. **Langue de l'interface** : anglais seul (comme Trails) ou anglais + français selon la langue du téléphone. Recommandation : anglais + français si le spike de localisation passe. Propriétaire : Gauthier, avant le lot 2.
+1. **Langue de l'interface** : tranchée le 2026-12-12, anglais seul (LightOS n'existe pas en français).
 2. **Unités** : ml / °C par défaut avec réglage oz / °F dès la v1 (public Tool Library largement américain). Recommandation : oui. Propriétaire : Gauthier.
 3. **Grille ou liste** pour l'écran Ajouter : à trancher au spike (11 entrées sur 1080 x 1240).
 4. **Nom public** : "Babylog" ou autre (vérifier qu'aucun tool homonyme n'existe sur la Tool Library, la page étant rendue côté client et non vérifiée à ce jour).
@@ -228,7 +228,7 @@ Chaque story est une issue Linear du projet "Babylog App LightOS" (P-GAU-27). Es
 **S1 (GAU-565). Socle du tool et spikes** (3)
 Valeur : un tool vide qui s'installe sur l'émulateur et le LP3, et les incertitudes du SDK levées.
 - `lighttool.toml` (id, label, aucune permission, `orientation = "portrait"`, `tool-manager-provider`), `AGENTS.md`, workflows Release désactivés après accord.
-- Spikes : localisation (`strings.xml` ou équivalent accepté par le plugin), grille ou liste de 11 entrées, reprise de `Pickers.kt`, `LightFileShare` et Tool Manager.
+- Spikes : grille ou liste de 11 entrées, reprise de `Pickers.kt`, `LightFileShare` et Tool Manager.
 - Critère : le tool s'ouvre sur l'émulateur LP3 et sur le téléphone, et chaque spike a une conclusion notée dans `AGENTS.md`.
 
 **S2 (GAU-566). Modèle et stockage** (5)
