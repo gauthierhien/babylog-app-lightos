@@ -33,7 +33,7 @@ Légende : **[Fait]** constaté, **[Décision]** choix arrêté, **[Hypothèse]*
 ## 2. Périmètre
 
 **Inclus v1.**
-- Les 11 événements : Réveil (matin), Coucher (soir), Sieste (début et fin), Réveil nocturne, Biberon, Allaitement, Tirage de lait, Repas solide, Change, Température, Médicament.
+- Les 12 types d'entrée : Réveil (matin), Coucher (soir), Sieste (début et fin), Réveil nocturne, Biberon, Allaitement, Tirage de lait, Repas solide, Change, Température, Médicament, et Note libre (événement non référencé, ajoutée le 2026-12-12).
 - Timeline du jour (vue principale), navigation jour par jour.
 - Événements "en cours" (Sieste, Réveil nocturne, Allaitement) avec arrêt en un tap.
 - Édition de tout événement après coup : heures, détails, note ; suppression avec confirmation.
@@ -49,10 +49,11 @@ Légende : **[Fait]** constaté, **[Décision]** choix arrêté, **[Hypothèse]*
 
 ### 3.1 Logger un événement maintenant
 1. Depuis la timeline, tap sur `LOG`.
-2. Écran Ajouter : liste des 11 types, chacun avec "2h42 ago" depuis la dernière occurrence.
+2. Écran Ajouter : liste des 12 types, chacun avec "2h42 ago" depuis la dernière occurrence.
 3. Tap sur un type.
    - Type ponctuel (Réveil, Coucher, Biberon, Tirage, Solide, Change, Température, Médicament) : l'événement est créé à l'heure courante avec les détails par défaut (dernière valeur utilisée), puis on ouvre sa fiche pour ajuster. `DONE` revient à la timeline.
    - Type à durée (Sieste, Réveil nocturne, Allaitement) : l'événement démarre maintenant, retour direct à la timeline qui l'affiche en tête "en cours".
+   - Note : ouvre directement la saisie de texte (`LightExternalTextEntry`) ; une note vide n'est pas enregistrée.
 
 ### 3.2 Arrêter un événement en cours
 1. La timeline affiche en tête "Napping · 25 min" avec `STOP` dans la barre du bas.
@@ -90,7 +91,7 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 | Écran | Composants | États |
 |---|---|---|
 | **Timeline** (vue principale) | `LightTopBar` (jour : "Today", "Yesterday", "Fri 12 Dec", flèches précédent / suivant), en-tête d'état (`LightText` grand : "Asleep 25 min" / "Awake 1h10"), `LightScrollView` de lignes `lightClickable` (heure ou plage à gauche, libellé et détail), séparateurs "Awake 2h14" / "Slept 3h46". `LightBottomBar` : `LOG`, `STATS`, et `STOP` / `SWITCH` si un événement est en cours | Vide (message), jour passé sans en-tête d'état, événement en cours en tête, jour futur interdit |
-| **Ajouter** | `LightTopBar` "Log", `LightScrollView` de 11 lignes (libellé, "2h42 ago") ou `LightGrid` si la grille passe à l'écran [Hypothèse, à trancher au spike] | Jamais vide ; type à durée grisé s'il est déjà en cours (tap ouvre l'événement en cours) |
+| **Ajouter** | `LightTopBar` "Log", `LightScrollView` de 12 lignes (libellé, "2h42 ago") ou `LightGrid` si la grille passe à l'écran [Hypothèse, à trancher au spike] | Jamais vide ; type à durée grisé s'il est déjà en cours (tap ouvre l'événement en cours) |
 | **Fiche événement** | `LightTopBar` (type), lignes Start / End (heure + "Today"), lignes de détail (choix cycliques au tap ou sous-écran de choix), quantité avec `-` / `+` par pas, ligne Note (`LightExternalTextEntry`). Barre : `DELETE`, `DONE` | Création, édition, événement en cours (End = "Now", `STOP`), erreur "End before start" |
 | **Sélecteur d'heure / date** | Repris de `Pickers.kt` de Countdowns (`TimePickerScreen`, `DatePickerScreen`). Barre : `CANCEL`, `SET` | Heure future refusée |
 | **Sélecteur de choix** | Liste de choix `lightClickable`, coche sur le choix actif | |
@@ -119,7 +120,7 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 - Unités stockées en métrique (ml, °C) ; conversion à l'affichage seulement.
 - Clés de type et de détail en anglais, stables (jamais traduites).
 
-### 5.2 Les 11 types
+### 5.2 Les 12 types
 
 | Type (`type`) | Libellé UI | Forme | Détails (`details`), tous facultatifs |
 |---|---|---|---|
@@ -134,6 +135,7 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 | `diaper` | Diaper | Ponctuel | `content`: dry / wet / dirty / mixed |
 | `temperature` | Temperature | Ponctuel | `celsius` (pas de 0,1) |
 | `medication` | Medication | Ponctuel | `name` (texte, derniers noms proposés) ; `dose` (texte) |
+| `note` | Note | Ponctuel | aucun : le texte va dans `note` (obligatoire, non vide) ; la timeline affiche sa première ligne |
 
 ### 5.3 Stockage [Décision]
 
@@ -214,10 +216,10 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 ## 10. Questions ouvertes
 
 1. **Langue de l'interface** : tranchée le 2026-12-12, anglais seul (LightOS n'existe pas en français).
-2. **Unités** : ml / °C par défaut avec réglage oz / °F dès la v1 (public Tool Library largement américain). Recommandation : oui. Propriétaire : Gauthier.
-3. **Grille ou liste** pour l'écran Ajouter : à trancher au spike (11 entrées sur 1080 x 1240).
+2. **Unités** : tranchée le 2026-12-12, ml / °C par défaut avec réglage oz / °F dès la v1.
+3. **Grille ou liste** pour l'écran Ajouter : à trancher au spike (12 entrées sur 1080 x 1240).
 4. **Nom public** : "Babylog" ou autre (vérifier qu'aucun tool homonyme n'existe sur la Tool Library, la page étant rendue côté client et non vérifiée à ce jour).
-5. **Détails des types** (tableau 5.2) : à valider par Gauthier, en particulier Sieste (lieu, endormissement) et Réveil (humeur).
+5. **Détails des types** : tableau 5.2 validé par Gauthier le 2026-12-12, avec le type Note libre en plus.
 
 ## 11. Stories
 
@@ -228,17 +230,17 @@ Chaque story est une issue Linear du projet "Babylog App LightOS" (P-GAU-27). Es
 **S1 (GAU-565). Socle du tool et spikes** (3)
 Valeur : un tool vide qui s'installe sur l'émulateur et le LP3, et les incertitudes du SDK levées.
 - `lighttool.toml` (id, label, aucune permission, `orientation = "portrait"`, `tool-manager-provider`), `AGENTS.md`, workflows Release désactivés après accord.
-- Spikes : grille ou liste de 11 entrées, reprise de `Pickers.kt`, `LightFileShare` et Tool Manager.
+- Spikes : grille ou liste de 12 entrées, reprise de `Pickers.kt`, `LightFileShare` et Tool Manager.
 - Critère : le tool s'ouvre sur l'émulateur LP3 et sur le téléphone, et chaque spike a une conclusion notée dans `AGENTS.md`.
 
 **S2 (GAU-566). Modèle et stockage** (5)
 Valeur : les données survivent et se sauvegardent.
-- Modèle des 11 types, sérialisation JSON, fichier par mois, écriture atomique, fichiers corrompus mis de côté, feuille Tool Manager sauvegardée.
+- Modèle des 12 types, sérialisation JSON, fichier par mois, écriture atomique, fichiers corrompus mis de côté, feuille Tool Manager sauvegardée.
 - Critère : section 7 "Persistance et sauvegarde" ; tests JVM sur lecture, écriture, changement d'heure et fichier corrompu.
 
 **S3 (GAU-567). Écran Ajouter et événements ponctuels** (3)
 Valeur : logger maintenant en 2 taps.
-- Liste des 11 types avec "il y a", création immédiate, valeurs par défaut reprises du dernier événement.
+- Liste des 12 types avec "il y a", création immédiate, valeurs par défaut reprises du dernier événement.
 - Critère : section 7 "Logger maintenant" ; règles 10 et 11.
 
 **S4 (GAU-568). Événements en cours** (5)
