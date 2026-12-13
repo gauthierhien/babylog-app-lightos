@@ -55,7 +55,10 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
                 center = LightTopBarCenter.Text("Settings"),
             )
             BabylogScrollView(Modifier.weight(1f)) {
-                Column(verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp())) {
+                Column(
+                    modifier = Modifier.padding(bottom = SCROLL_END_UNITS.gridUnitsAsDp()),
+                    verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp()),
+                ) {
                     BabyFields(repo, settings, today)
                     ValueField("About", "Version ${Babylog.VERSION}") { navigateTo(::AboutScreen) }
                     if (damaged.isNotEmpty()) {
@@ -80,18 +83,18 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
 @Composable
 fun LightScreen<*, *>.BabyFields(repo: EventRepository, settings: Settings, today: LocalDate) {
     val birth = settings.birth
-    ValueField("Name", settings.name) {
+    ValueField("Name", settings.name, placeholder = "Add name") {
         editText(title = "Name", text = settings.name, singleLine = true) { result ->
             if (result is LightTextEditResult.Submitted) repo.updateSettings { it.copy(name = result.text.trim()) }
         }
     }
-    ValueField("Birth date", birth?.let(Format::date).orEmpty()) {
+    ValueField("Birth date", birth?.let(Format::date).orEmpty(), placeholder = "Set date") {
         navigateTo({ DatePickerScreen(it, birth ?: today) }) { date ->
             if (date != null) repo.updateSettings { it.copy(birthDate = date.toString()) }
         }
     }
     birth?.let { Format.age(it, today) }?.let { ValueField("Age", it, onClick = null) }
-    ValueField("Sex", settings.babySex?.label.orEmpty()) {
+    ValueField("Sex", settings.babySex?.label.orEmpty(), placeholder = "Choose") {
         val options = Sex.entries.map { Option(it.key, it.label) }
         navigateTo({ ChoiceScreen(it, "Sex", options, settings.sex) }) { picked ->
             if (picked != null) repo.updateSettings { it.copy(sex = picked.key) }

@@ -43,7 +43,7 @@ class WelcomeScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Wel
         BabylogScaffold {
             BabylogScrollView(Modifier.weight(1f)) {
                 Column(
-                    modifier = Modifier.padding(top = 1f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
+                    modifier = Modifier.padding(top = 1f.gridUnitsAsDp(), bottom = SCROLL_END_UNITS.gridUnitsAsDp()),
                     verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp()),
                 ) {
                     LightText(text = "Welcome to Baby Log", variant = LightTextVariant.Heading)

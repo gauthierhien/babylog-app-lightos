@@ -74,16 +74,19 @@ fun BabylogScrollView(
 }
 
 private const val SCROLL_MARGIN_UNITS = 1.3f
+
+/** Space left under the last row of a scrolled page, so it never ends flush with the bottom bar. */
+const val SCROLL_END_UNITS = 2.5f
 private const val SCROLLBAR_CENTER_UNITS = 1f
 private val SCROLLBAR_THUMB_HALF = 2.5.dp
 
 /** "Label:" above its value, underlined across the width; tap opens [onClick] (entry sheet, Settings). */
 @Composable
-fun ValueField(label: String, value: String, onClick: (() -> Unit)?) {
+fun ValueField(label: String, value: String, placeholder: String = "", onClick: (() -> Unit)?) {
     LightTextField(
         label = "$label:",
         value = value,
-        placeholder = "",
+        placeholder = placeholder,
         underlineStyleOverrides = FULL_UNDERLINE,
         onClick = onClick ?: {},
     )

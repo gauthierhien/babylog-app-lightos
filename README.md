@@ -1,3 +1,33 @@
+# Baby Log for the Light Phone III
+
+A quiet log of your baby's naps, nights, feeds and diapers, with a timeline of the day and trends over a week or a month.
+
+Baby Log is a community tool for LightOS, built with the [Light SDK](https://github.com/lightphone/light-sdk). The tool lives in [`tool/`](tool); the rest of this repository is the SDK it is built against.
+
+- **A timeline of the day.** Every entry in order, with awake times between sleeps, and what is in progress (a nap, a feed) at the top with a STOP button.
+- **13 kinds of entries.** Nap, bottle, breastfeeding (left and right, with a switch), diaper, woke up, bedtime, night waking, pumping, solids, temperature, medication, weigh-in and a free-text note. One tap logs most of them.
+- **Edit anything after the fact.** Started a nap late? Change its start time, its day, its details, or delete it.
+- **Trends.** Sleep, feeding, diapers and health over the last 7 or 30 days, with the key figures first and bars by day.
+- **Growth curve.** Weigh-ins on the WHO weight-for-age curves, with the baby's percentile.
+- **Your units.** ml or oz, °C or °F, kg or lb.
+- **Nothing more.** No nap predictions, no reminders, no account.
+
+## Privacy
+
+Everything you log stays on your phone, in the tool's folder (visible in the Light Tool Manager, and included in your LightOS backups). There is no account, no analytics and no tracking, and the tool makes no network request at all.
+
+`tool/lighttool.toml` declares no permission and the tool's code has no network access. (The final APK still lists Android's `INTERNET` permission because libraries of the Light SDK itself declare it; Baby Log never uses it.)
+
+## Growth data
+
+The growth curve uses the WHO Child Growth Standards (2006), weight-for-age, birth to 24 months, bundled with the tool. It is a reference for parents, not medical advice: ask your pediatrician about your baby's growth.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+---
+
 # light-sdk
 or: a tool for building Tools
 

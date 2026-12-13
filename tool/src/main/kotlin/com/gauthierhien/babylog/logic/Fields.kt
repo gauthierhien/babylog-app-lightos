@@ -156,7 +156,7 @@ object Fields {
             EventType.NAP -> listOf(label(PLACE, d.place), label(FALL_ASLEEP, d.fallAsleep))
             EventType.NIGHT_WAKING -> listOf(d.reason)
             EventType.BOTTLE -> listOf(d.ml?.let { Format.volume(it, settings.volumeUnit) }, label(MILK, d.milk))
-            EventType.BREASTFEEDING -> listOf(sides(event, now))
+            EventType.BREASTFEEDING -> listOf(sides(event, now, compact = true))
             EventType.PUMPING -> listOf(d.ml?.let { Format.volume(it, settings.volumeUnit) }, label(PUMP_SIDE, d.side))
             EventType.SOLIDS -> listOf(d.food, label(AMOUNT, d.amount))
             EventType.DIAPER -> listOf(label(CONTENT, d.content))
@@ -169,12 +169,16 @@ object Fields {
         return (parts + note).filterNot { it.isNullOrBlank() }.joinToString(" · ")
     }
 
-    /** "L 6 min · R 4 min", in the order they were fed. */
-    fun sides(event: Event, now: OffsetDateTime): String? {
+    /**
+     * "L 6 min · R 4 min", in the order they were fed. [compact] gives "L 6 · R 4 min", short
+     * enough for a timeline row next to the end time.
+     */
+    fun sides(event: Event, now: OffsetDateTime, compact: Boolean = false): String? {
         val segments = event.details.segments.orEmpty()
         if (segments.isEmpty()) return null
         val merged = LinkedHashMap<String, Long>()
         segments.forEach { merged[it.side] = (merged[it.side] ?: 0) + it.minutes(now) }
-        return merged.entries.joinToString(" · ") { (side, min) -> "${Side.of(side)?.short ?: side} $min min" }
+        val parts = merged.entries.map { (side, min) -> "${Side.of(side)?.short ?: side} $min" }
+        return if (compact) parts.joinToString(" · ") + " min" else parts.joinToString(" · ") { "$it min" }
     }
 }
