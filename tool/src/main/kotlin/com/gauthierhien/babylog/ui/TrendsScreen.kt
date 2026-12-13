@@ -21,6 +21,7 @@ import com.gauthierhien.babylog.logic.Growth
 import com.gauthierhien.babylog.logic.HealthItem
 import com.gauthierhien.babylog.logic.Page
 import com.gauthierhien.babylog.logic.Stats
+import com.gauthierhien.babylog.model.WeightUnit
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
@@ -83,7 +84,7 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
                     modifier = Modifier.padding(top = 0.6f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
                     verticalArrangement = Arrangement.spacedBy(0.8f.gridUnitsAsDp()),
                 ) {
-                    if (!page.enoughData) Empty(page) else PageBody(page)
+                    if (!page.enoughData) Empty(page) else PageBody(page, settings.weightUnit)
                 }
             }
 
@@ -109,11 +110,11 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
     }
 
     @Composable
-    private fun PageBody(page: Page) {
+    private fun PageBody(page: Page, weightUnit: WeightUnit) {
         val hero = page.figures.firstOrNull()
         val growth = page.growth
         if (growth != null) {
-            GrowthChartView(growth, viewModel.app.repo.settings.value.weightUnit)
+            GrowthChartView(growth, weightUnit)
             page.figures.forEach { FigureRow(it) }
         } else if (hero != null && page.chart != null) {
             Column {
