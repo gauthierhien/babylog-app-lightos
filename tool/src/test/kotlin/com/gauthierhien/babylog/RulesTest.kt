@@ -57,6 +57,7 @@ class RulesTest {
         val switched = actions.switchSide(feed, at("2026-12-12T09:06"))
         val done = actions.stop(switched, at("2026-12-12T09:10"))
         assertEquals("L 6 min · R 4 min", Fields.sides(done, done.endTime!!))
+        assertEquals("L 6 · R 4 min", Fields.sides(done, done.endTime!!, compact = true))
 
         // Ended on the right: the next one starts on the left (spec 3.5).
         val next = actions.log(EventType.BREASTFEEDING, at("2026-12-12T12:00"))
