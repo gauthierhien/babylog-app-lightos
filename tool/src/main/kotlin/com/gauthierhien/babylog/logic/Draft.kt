@@ -54,8 +54,6 @@ data class Draft(
         return copy(end = e)
     }
 
-    fun ended(at: ZonedDateTime): Draft = copy(end = at.withSecond(0).withNano(0))
-
     /** The entry to save. Breastfeeding sides follow the new start and end. */
     fun toEvent(): Event {
         val segments = details.segments?.takeIf { it.isNotEmpty() }?.let { list ->

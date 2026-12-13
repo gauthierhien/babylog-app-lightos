@@ -26,6 +26,7 @@ import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
+import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTopBar
@@ -50,7 +51,7 @@ class EntryViewModel(val app: Babylog, id: String) : LightViewModel<Unit>() {
 
 /**
  * The sheet of one entry (spec 3.3, 4): times, details and note, all editable after the fact.
- * Nothing is written until DONE (or STOP); DELETE asks on a screen of its own.
+ * Nothing is written until SAVE (or Stop now); the close icon drops the edits. DELETE asks on a screen of its own.
  */
 class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
     LightScreen<Unit, EntryViewModel>(sealedActivity) {
@@ -101,25 +102,28 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
             LightBottomBar(
                 items = listOf(
                     LightBarButton.Text(text = "DELETE", onClick = { confirmDelete(d) }),
-                    if (d.isOngoing) LightBarButton.Text(text = "STOP", onClick = { stop(d) }) else null,
-                    LightBarButton.Text(text = "DONE", enabled = problem == null, onClick = { done(d) }),
+                    // Like Calendar's Edit Event: close drops the edits not saved yet.
+                    LightBarButton.LightIcon(icon = LightIcons.CLOSE, contentDescription = "Cancel", onClick = { goBack() }),
+                    LightBarButton.Text(text = "SAVE", enabled = problem == null, onClick = { save(d) }),
                 ),
             )
         }
     }
 
-    private fun done(d: Draft) {
+    private fun save(d: Draft) {
         val now = ZonedDateTime.now()
         if (d.problem(now) != null) return
         actions.save(d.toEvent(), now)
         goBack()
     }
 
+    /** Saves the edits, then ends it now like STOP in the timeline header (even in its first minute). */
     private fun stop(d: Draft) {
         val now = ZonedDateTime.now()
-        val ended = d.ended(now)
-        if (ended.problem(now) != null) return
-        actions.save(ended.toEvent(), now)
+        if (d.problem(now) != null) return
+        val edited = d.toEvent()
+        actions.save(edited, now)
+        actions.stop(edited, now)
         goBack()
     }
 
@@ -158,6 +162,17 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                 navigateTo({ TimePickerScreen(it, "End") }) { t ->
                     if (t != null) viewModel.update { it.withEndTime(t) }
                 }
+            }
+            if (end == null && d.isOngoing) {
+                // Ends it now and saves, like STOP in the timeline header.
+                LightText(
+                    text = "Stop now",
+                    variant = LightTextVariant.Copy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .lightClickable { stop(d) }
+                        .padding(vertical = 0.6f.gridUnitsAsDp()),
+                )
             }
             if (end != null) ValueField("Duration", Format.duration(java.time.Duration.between(d.start, end)), onClick = null)
         }
