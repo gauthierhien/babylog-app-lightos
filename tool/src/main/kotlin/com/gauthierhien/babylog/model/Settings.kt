@@ -4,6 +4,16 @@ import kotlinx.serialization.Serializable
 
 enum class VolumeUnit(val key: String) { ML("ml"), OZ("oz") }
 enum class TemperatureUnit(val key: String) { CELSIUS("c"), FAHRENHEIT("f") }
+enum class WeightUnit(val key: String) { KG("kg"), LB("lb") }
+
+/** Picks the WHO reference curve (weight-for-age differs for boys and girls). */
+enum class Sex(val key: String, val label: String) {
+    BOY("boy", "Boy"), GIRL("girl", "Girl");
+
+    companion object {
+        fun of(key: String?): Sex? = entries.firstOrNull { it.key == key }
+    }
+}
 
 /** settings.json: the baby, display units, and the last values used per type (rule 11). */
 @Serializable
@@ -14,6 +24,9 @@ data class Settings(
     val birthDate: String? = null,
     val volume: String = VolumeUnit.ML.key,
     val temperature: String = TemperatureUnit.CELSIUS.key,
+    val weight: String = WeightUnit.KG.key,
+    /** "boy" or "girl"; null until set. */
+    val sex: String? = null,
     /** Last details saved per type key. */
     val lastDetails: Map<String, Details> = emptyMap(),
     /** Most recent first, at most [RECENT_MAX]. */
@@ -22,6 +35,9 @@ data class Settings(
 ) {
     val volumeUnit: VolumeUnit get() = VolumeUnit.entries.firstOrNull { it.key == volume } ?: VolumeUnit.ML
     val temperatureUnit: TemperatureUnit get() = TemperatureUnit.entries.firstOrNull { it.key == temperature } ?: TemperatureUnit.CELSIUS
+    val weightUnit: WeightUnit get() = WeightUnit.entries.firstOrNull { it.key == weight } ?: WeightUnit.KG
+    val babySex: Sex? get() = Sex.of(sex)
+    val birth: java.time.LocalDate? get() = birthDate?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
 
     fun defaultsFor(type: EventType): Details = lastDetails[type.key]?.asDefaults() ?: Details.EMPTY
 

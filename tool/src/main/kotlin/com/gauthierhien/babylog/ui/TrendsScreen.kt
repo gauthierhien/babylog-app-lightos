@@ -17,6 +17,7 @@ import com.gauthierhien.babylog.Babylog
 import com.gauthierhien.babylog.logic.Category
 import com.gauthierhien.babylog.logic.Figure
 import com.gauthierhien.babylog.logic.Format
+import com.gauthierhien.babylog.logic.Growth
 import com.gauthierhien.babylog.logic.HealthItem
 import com.gauthierhien.babylog.logic.Page
 import com.gauthierhien.babylog.logic.Stats
@@ -61,8 +62,10 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
         val now = rememberMinuteClock()
         val zone = ZoneId.systemDefault()
 
-        LaunchedEffect(days) {
-            val first = YearMonth.from(Stats.firstDay(now.toLocalDate(), days))
+        LaunchedEffect(days, category, settings.birthDate) {
+            val since = if (category.usesPeriod) Stats.firstDay(now.toLocalDate(), days)
+            else settings.birth?.coerceAtLeast(now.toLocalDate().minusDays(Growth.MAX_AGE_DAYS + 31L)) ?: now.toLocalDate()
+            val first = YearMonth.from(since)
             val months = generateSequence(first) { it.plusMonths(1) }.takeWhile { it <= YearMonth.from(now) }.toList()
             viewModel.app.repo.ensureLoaded(*months.toTypedArray())
         }
@@ -71,7 +74,7 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
         BabylogScaffold {
             LightTopBar(
                 leftButton = LightBarButton.LightIcon(LightIcons.BACK, contentDescription = "Previous category", onClick = { viewModel.show(category.previous()) }),
-                center = LightTopBarCenter.TwoLineDetail(category.label, "Last $days days", onClick = { viewModel.show(category.next()) }),
+                center = LightTopBarCenter.TwoLineDetail(category.label, if (category.usesPeriod) "Last $days days" else "Since birth", onClick = { viewModel.show(category.next()) }),
                 rightButton = LightBarButton.LightIcon(LightIcons.ARROW_RIGHT, contentDescription = "Next category", onClick = { viewModel.show(category.next()) }),
             )
 
@@ -87,8 +90,9 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
             LightBottomBar(
                 items = listOf(
                     LightBarButton.LightIcon(LightIcons.CLOSE, contentDescription = "Close", onClick = { goBack() }),
-                    LightBarButton.Text(text = if (days == Stats.SHORT) "30 DAYS" else "7 DAYS", onClick = viewModel::togglePeriod),
-                    LightBarButton.LightIcon(LightIcons.SETTINGS, contentDescription = "Settings", onClick = { navigateTo(::SettingsScreen) }),
+                    if (category.usesPeriod) LightBarButton.Text(text = if (days == Stats.SHORT) "30 DAYS" else "7 DAYS", onClick = viewModel::togglePeriod)
+                    else null,
+                    null,
                 ),
             )
         }
@@ -97,7 +101,7 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
     @Composable
     private fun Empty(page: Page) {
         LightText(
-            text = if (page.category == Category.HEALTH) "No temperature or medication in the last ${page.days} days."
+            text = page.message ?: if (page.category == Category.HEALTH) "No temperature or medication in the last ${page.days} days."
             else "Log a few days to see trends.",
             variant = LightTextVariant.Copy,
             lighten = true,
@@ -107,7 +111,11 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
     @Composable
     private fun PageBody(page: Page) {
         val hero = page.figures.firstOrNull()
-        if (hero != null && page.chart != null) {
+        val growth = page.growth
+        if (growth != null) {
+            GrowthChartView(growth, viewModel.app.repo.settings.value.weightUnit)
+            page.figures.forEach { FigureRow(it) }
+        } else if (hero != null && page.chart != null) {
             Column {
                 LightText(text = hero.value, variant = LightTextVariant.Subtitle, maxLines = 1)
                 LightText(text = "${hero.label} on average", variant = LightTextVariant.Fine, lighten = true)

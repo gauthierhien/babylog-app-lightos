@@ -7,6 +7,7 @@ import com.gauthierhien.babylog.model.Settings
 import com.gauthierhien.babylog.model.Side
 import com.gauthierhien.babylog.model.TemperatureUnit
 import com.gauthierhien.babylog.model.VolumeUnit
+import com.gauthierhien.babylog.model.WeightUnit
 import java.time.OffsetDateTime
 import kotlin.math.roundToInt
 
@@ -115,6 +116,18 @@ object Fields {
             Field.Text("Name", { it.name }, { d, v -> d.copy(name = v) }, { it.recentMedications }),
             Field.Text("Dose", { it.dose }, { d, v -> d.copy(dose = v) }),
         )
+        EventType.WEIGHT -> listOf(
+            Field.Quantity(
+                label = "Weight",
+                get = { it.grams?.toDouble() },
+                set = { d, v -> d.copy(grams = v?.roundToInt()) },
+                start = 3500.0,
+                step = if (settings.weightUnit == WeightUnit.LB) Format.G_PER_OZ else 10.0,
+                min = 500.0,
+                max = 25000.0,
+                display = { Format.weight(it.roundToInt(), settings.weightUnit) },
+            ),
+        )
         EventType.NOTE -> emptyList()
     }
 
@@ -133,6 +146,7 @@ object Fields {
             EventType.DIAPER -> listOf(label(CONTENT, d.content))
             EventType.TEMPERATURE -> listOf(d.celsius?.let { Format.temperature(it, settings.temperatureUnit) })
             EventType.MEDICATION -> listOf(d.name, d.dose)
+            EventType.WEIGHT -> listOf(d.grams?.let { Format.weight(it, settings.weightUnit) })
             EventType.NOTE, null -> emptyList()
         }
         val note = Format.firstLine(event.note).takeIf { it.isNotEmpty() }

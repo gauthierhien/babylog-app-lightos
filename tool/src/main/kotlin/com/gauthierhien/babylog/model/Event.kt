@@ -21,6 +21,7 @@ enum class EventType(val key: String, val label: String, val hasDuration: Boolea
     SOLIDS("solids", "Solids", false),
     TEMPERATURE("temperature", "Temperature", false),
     MEDICATION("medication", "Medication", false),
+    WEIGHT("weight", "Weight", false),
     NOTE("note", "Note", false);
 
     /** Lower-case noun for sentences such as "Delete this nap?". */
@@ -73,6 +74,8 @@ data class Details(
     val celsius: Double? = null,
     val name: String? = null,
     val dose: String? = null,
+    /** Weigh-in, in grams. */
+    val grams: Int? = null,
 ) {
     /** What a new entry of the same type starts with: the last values, never the timing. */
     fun asDefaults(): Details = copy(segments = null)

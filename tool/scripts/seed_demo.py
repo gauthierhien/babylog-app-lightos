@@ -57,6 +57,8 @@ for i in range(a.days - 1, -1, -1):
     if rnd.random() < 0.7:
         w = jitter(at(d + timedelta(days=1), 2, 30), 60)
         add("night_waking", w, w + timedelta(minutes=rnd.randint(10, 35)))
+    if i % 7 == 0:
+        add("weight", at(d, 9, 0), grams=5000 + (a.days - i) * 28 + rnd.randint(-40, 40))
     if i in (5, 4):
         add("temperature", at(d, 18, 10), celsius=round(37.6 + rnd.random(), 1))
         add("medication", at(d, 18, 20), name="Paracetamol", dose="2.5 ml")

@@ -10,7 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.gauthierhien.babylog.Babylog
 import com.gauthierhien.babylog.logic.Format
+import com.gauthierhien.babylog.logic.Option
+import com.gauthierhien.babylog.model.Sex
 import com.gauthierhien.babylog.model.TemperatureUnit
+import com.gauthierhien.babylog.model.WeightUnit
 import com.gauthierhien.babylog.model.VolumeUnit
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
@@ -63,6 +66,12 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
                         }
                     }
                     birth?.let { Format.age(it, today) }?.let { ValueField("Age", it, onClick = null) }
+                    ValueField("Sex", settings.babySex?.label.orEmpty()) {
+                        val options = Sex.entries.map { Option(it.key, it.label) }
+                        navigateTo({ ChoiceScreen(it, "Sex", options, settings.sex) }) { picked ->
+                            if (picked != null) repo.updateSettings { it.copy(sex = picked.key) }
+                        }
+                    }
                     ValueField("Volume", if (settings.volumeUnit == VolumeUnit.ML) "ml" else "oz") {
                         repo.updateSettings {
                             it.copy(volume = if (it.volumeUnit == VolumeUnit.ML) VolumeUnit.OZ.key else VolumeUnit.ML.key)
@@ -74,6 +83,11 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
                                 temperature = if (it.temperatureUnit == TemperatureUnit.CELSIUS) TemperatureUnit.FAHRENHEIT.key
                                 else TemperatureUnit.CELSIUS.key,
                             )
+                        }
+                    }
+                    ValueField("Weight", if (settings.weightUnit == WeightUnit.KG) "kg" else "lb") {
+                        repo.updateSettings {
+                            it.copy(weight = if (it.weightUnit == WeightUnit.KG) WeightUnit.LB.key else WeightUnit.KG.key)
                         }
                     }
                     ValueField("About", "Version ${Babylog.VERSION}") { navigateTo(::AboutScreen) }
@@ -115,6 +129,10 @@ class AboutScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, About
                     LightText(text = "Baby Log ${Babylog.VERSION}", variant = LightTextVariant.Heading)
                     LightText(
                         text = "A quiet log of naps, nights, feeds and diapers, with a timeline of the day and trends over a week or a month.",
+                        variant = LightTextVariant.Copy,
+                    )
+                    LightText(
+                        text = "Growth curves: WHO Child Growth Standards (2006), weight-for-age, birth to 24 months.",
                         variant = LightTextVariant.Copy,
                     )
                     LightText(

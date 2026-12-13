@@ -14,7 +14,10 @@ import kotlin.math.roundToInt
 
 /** The pages of the Trends screen (spec 3.6). */
 enum class Category(val label: String) {
-    SLEEP("Sleep"), FEEDING("Feeding"), DIAPERS("Diapers"), HEALTH("Health");
+    SLEEP("Sleep"), FEEDING("Feeding"), DIAPERS("Diapers"), GROWTH("Growth"), HEALTH("Health");
+
+    /** Growth runs from birth: the 7 / 30 days period does not apply. */
+    val usesPeriod: Boolean get() = this != GROWTH
 
     fun next() = entries[(ordinal + 1) % entries.size]
     fun previous() = entries[(ordinal + entries.size - 1) % entries.size]
@@ -76,8 +79,15 @@ data class Page(
     val figures: List<Figure>,
     val chart: Chart?,
     val health: List<HealthItem> = emptyList(),
+    val growth: GrowthChart? = null,
+    /** Shown instead of the page when it can't be drawn yet (Growth). */
+    val message: String? = null,
 ) {
-    val enoughData: Boolean get() = if (category == Category.HEALTH) health.isNotEmpty() else countedDays > 0
+    val enoughData: Boolean get() = when (category) {
+        Category.HEALTH -> health.isNotEmpty()
+        Category.GROWTH -> growth != null
+        else -> countedDays > 0
+    }
 }
 
 object Stats {
@@ -147,6 +157,7 @@ object Stats {
         now: ZonedDateTime,
     ): Page {
         val today = now.toLocalDate()
+        if (category == Category.GROWTH) return Growth.page(events, settings, today, zone)
         val nowI = now.toInstant()
         val all = days(events, today, days, zone, nowI)
         val counted = counted(all, today)
@@ -155,6 +166,7 @@ object Stats {
             Category.FEEDING -> feedingPage(all, counted, settings, today, days)
             Category.DIAPERS -> diaperPage(all, counted, today, days)
             Category.HEALTH -> healthPage(events, settings, today, zone, days, counted.size)
+            Category.GROWTH -> error("handled above")
         }
     }
 

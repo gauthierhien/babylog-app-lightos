@@ -91,7 +91,6 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
 
         val items = Timeline.day(events, day, zone, now)
         val ongoing = events.filter { it.isOngoing }.sortedByDescending { it.startTime }
-        val latest = ongoing.firstOrNull()
 
         BabylogScaffold {
             LightTopBar(
@@ -135,16 +134,12 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
                 }
             }
 
+            // Native icon, text, icon bar: Settings, STATS, add. STOP and SWITCH sit in the status header.
             LightBottomBar(
                 items = listOf(
-                    latest?.let { e ->
-                        LightBarButton.Text(text = "STOP", onClick = { actions.stop(e, ZonedDateTime.now()) })
-                    },
-                    LightBarButton.Text(text = "LOG", onClick = ::openLog),
-                    // STATS keeps the right slot, except during a breastfeed that needs SWITCH there.
-                    latest?.takeIf { it.kind == EventType.BREASTFEEDING }?.let { e ->
-                        LightBarButton.Text(text = "SWITCH", onClick = { actions.switchSide(e, ZonedDateTime.now()) })
-                    } ?: LightBarButton.Text(text = "STATS", onClick = ::openTrends),
+                    LightBarButton.LightIcon(icon = LightIcons.SETTINGS, contentDescription = "Settings", onClick = { navigateTo(::SettingsScreen) }),
+                    LightBarButton.Text(text = "STATS", onClick = ::openTrends),
+                    LightBarButton.LightIcon(icon = LightIcons.ADD, contentDescription = "Log", onClick = ::openLog),
                 ),
             )
         }
@@ -173,25 +168,44 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
             verticalArrangement = Arrangement.spacedBy(0.3f.gridUnitsAsDp()),
         ) {
             if (text != null) {
-                LightText(
-                    text = text,
-                    variant = LightTextVariant.Subtitle,
-                    maxLines = 1,
-                    modifier = if (sleepEntry != null) Modifier.lightClickable { openEntry(sleepEntry.id) } else Modifier,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    LightText(
+                        text = text,
+                        variant = LightTextVariant.Subtitle,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f).let { m -> if (sleepEntry != null) m.lightClickable { openEntry(sleepEntry.id) } else m },
+                    )
+                    if (sleepEntry != null) HeaderAction("STOP") { actions.stop(sleepEntry, ZonedDateTime.now()) }
+                }
             }
             ongoing.filter { it.kind == EventType.BREASTFEEDING }.forEach { e ->
                 val d = e.duration(now.toOffsetDateTime()) ?: Duration.ZERO
                 val label = if (d >= Duration.ofMinutes(90)) "Still feeding? ${Format.duration(d)}"
                 else listOfNotNull("Breastfeeding", e.side?.short, Format.duration(d)).joinToString(" · ")
-                LightText(
-                    text = label,
-                    variant = LightTextVariant.Copy,
-                    maxLines = 1,
-                    modifier = Modifier.lightClickable { openEntry(e.id) },
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    LightText(
+                        text = label,
+                        variant = LightTextVariant.Copy,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).lightClickable { openEntry(e.id) },
+                    )
+                    HeaderAction("SWITCH") { actions.switchSide(e, ZonedDateTime.now()) }
+                    HeaderAction("STOP") { actions.stop(e, ZonedDateTime.now()) }
+                }
             }
         }
+    }
+
+    /** A bar-style text button inside the header, a full line tall so it is easy to hit. */
+    @Composable
+    private fun HeaderAction(text: String, onClick: () -> Unit) {
+        LightText(
+            text = text,
+            variant = LightTextVariant.Button,
+            maxLines = 1,
+            modifier = Modifier.lightClickable(onClick = onClick).padding(start = 1f.gridUnitsAsDp(), top = 0.3f.gridUnitsAsDp(), bottom = 0.3f.gridUnitsAsDp()),
+        )
     }
 
     @Composable

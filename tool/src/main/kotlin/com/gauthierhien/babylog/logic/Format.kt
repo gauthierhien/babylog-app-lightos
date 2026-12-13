@@ -2,6 +2,7 @@ package com.gauthierhien.babylog.logic
 
 import com.gauthierhien.babylog.model.TemperatureUnit
 import com.gauthierhien.babylog.model.VolumeUnit
+import com.gauthierhien.babylog.model.WeightUnit
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -56,6 +57,21 @@ object Format {
         TemperatureUnit.FAHRENHEIT -> "%.1f °F".format(Locale.US, celsius * 9 / 5 + 32)
     }
 
+    /** "5.24 kg" or "11 lb 9 oz". */
+    fun weight(grams: Int, unit: WeightUnit): String = when (unit) {
+        WeightUnit.KG -> "%.2f kg".format(Locale.US, grams / 1000.0)
+        WeightUnit.LB -> {
+            val oz = (grams / G_PER_OZ).roundToInt()
+            "${oz / 16} lb ${oz % 16} oz"
+        }
+    }
+
+    /** Short form for a chart axis: "6 kg", "13 lb". */
+    fun weightAxis(kg: Double, unit: WeightUnit): String = when (unit) {
+        WeightUnit.KG -> "${kg.roundToInt()} kg"
+        WeightUnit.LB -> "${(kg * 1000 / G_PER_OZ / 16).roundToInt()} lb"
+    }
+
     fun firstLine(text: String): String = text.trim().lineSequence().firstOrNull().orEmpty()
 
     /**
@@ -84,6 +100,7 @@ object Format {
     fun date(d: LocalDate): String = dateLong.format(d)
 
     const val ML_PER_OZ = 29.5735
+    const val G_PER_OZ = 28.349523
 
     fun ozToMl(oz: Double): Int = (oz * ML_PER_OZ).roundToInt()
 }
