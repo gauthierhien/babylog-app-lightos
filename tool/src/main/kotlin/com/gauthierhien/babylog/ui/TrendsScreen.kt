@@ -1,0 +1,156 @@
+package com.gauthierhien.babylog.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import com.gauthierhien.babylog.Babylog
+import com.gauthierhien.babylog.logic.Category
+import com.gauthierhien.babylog.logic.Figure
+import com.gauthierhien.babylog.logic.Format
+import com.gauthierhien.babylog.logic.HealthItem
+import com.gauthierhien.babylog.logic.Page
+import com.gauthierhien.babylog.logic.Stats
+import com.thelightphone.sdk.LightScreen
+import com.thelightphone.sdk.LightViewModel
+import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
+import com.thelightphone.sdk.ui.LightIcons
+import com.thelightphone.sdk.ui.LightText
+import com.thelightphone.sdk.ui.LightTextVariant
+import com.thelightphone.sdk.ui.LightTopBar
+import com.thelightphone.sdk.ui.LightTopBarCenter
+import com.thelightphone.sdk.ui.gridUnitsAsDp
+import java.time.YearMonth
+import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class TrendsViewModel(val app: Babylog) : LightViewModel<Unit>() {
+    private val _category = MutableStateFlow(Category.SLEEP)
+    val category = _category.asStateFlow()
+    private val _days = MutableStateFlow(Stats.SHORT)
+    val days = _days.asStateFlow()
+
+    fun show(category: Category) { _category.value = category }
+    fun togglePeriod() { _days.value = if (_days.value == Stats.SHORT) Stats.LONG else Stats.SHORT }
+}
+
+/** Trends (spec 3.6): one page per category, 7 or 30 days, key figures then bars by day. */
+class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, TrendsViewModel>(sealedActivity) {
+
+    override val viewModelClass = TrendsViewModel::class.java
+    override fun createViewModel() = TrendsViewModel(Babylog.get(lightContext.fileShare))
+
+    @Composable
+    override fun Content() {
+        val category by viewModel.category.collectAsState()
+        val days by viewModel.days.collectAsState()
+        val events by viewModel.app.repo.events.collectAsState()
+        val settings by viewModel.app.repo.settings.collectAsState()
+        val now = rememberMinuteClock()
+        val zone = ZoneId.systemDefault()
+
+        LaunchedEffect(days) {
+            val first = YearMonth.from(Stats.firstDay(now.toLocalDate(), days))
+            val months = generateSequence(first) { it.plusMonths(1) }.takeWhile { it <= YearMonth.from(now) }.toList()
+            viewModel.app.repo.ensureLoaded(*months.toTypedArray())
+        }
+        val page = remember(category, days, events, settings, now) { Stats.page(category, events, settings, days, zone, now) }
+
+        BabylogScaffold {
+            LightTopBar(
+                leftButton = LightBarButton.LightIcon(LightIcons.BACK, contentDescription = "Previous category", onClick = { viewModel.show(category.previous()) }),
+                center = LightTopBarCenter.TwoLineDetail(category.label, "Last $days days", onClick = { viewModel.show(category.next()) }),
+                rightButton = LightBarButton.LightIcon(LightIcons.ARROW_RIGHT, contentDescription = "Next category", onClick = { viewModel.show(category.next()) }),
+            )
+
+            BabylogScrollView(Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.padding(top = 0.6f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
+                    verticalArrangement = Arrangement.spacedBy(0.8f.gridUnitsAsDp()),
+                ) {
+                    if (!page.enoughData) Empty(page) else PageBody(page)
+                }
+            }
+
+            LightBottomBar(
+                items = listOf(
+                    LightBarButton.LightIcon(LightIcons.CLOSE, contentDescription = "Close", onClick = { goBack() }),
+                    LightBarButton.Text(text = if (days == Stats.SHORT) "30 DAYS" else "7 DAYS", onClick = viewModel::togglePeriod),
+                    LightBarButton.LightIcon(LightIcons.SETTINGS, contentDescription = "Settings", onClick = { navigateTo(::SettingsScreen) }),
+                ),
+            )
+        }
+    }
+
+    @Composable
+    private fun Empty(page: Page) {
+        LightText(
+            text = if (page.category == Category.HEALTH) "No temperature or medication in the last ${page.days} days."
+            else "Log a few days to see trends.",
+            variant = LightTextVariant.Copy,
+            lighten = true,
+        )
+    }
+
+    @Composable
+    private fun PageBody(page: Page) {
+        val hero = page.figures.firstOrNull()
+        if (hero != null && page.chart != null) {
+            Column {
+                LightText(text = hero.value, variant = LightTextVariant.Subtitle, maxLines = 1)
+                LightText(text = "${hero.label} on average", variant = LightTextVariant.Fine, lighten = true)
+            }
+            BarChart(page.chart)
+            page.figures.drop(1).forEach { FigureRow(it) }
+        } else {
+            page.figures.forEach { FigureRow(it) }
+        }
+        if (page.chart != null && page.countedDays < page.days - 1) {
+            LightText(
+                text = "Averages over the ${page.countedDays} logged ${if (page.countedDays == 1) "day" else "days"}, today left out.",
+                variant = LightTextVariant.Fine,
+                lighten = true,
+            )
+        }
+        if (page.health.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(0.5f.gridUnitsAsDp())) {
+                page.health.forEach { HealthRow(it) }
+            }
+        }
+    }
+
+    @Composable
+    private fun FigureRow(figure: Figure) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            LightText(text = figure.label, variant = LightTextVariant.Copy, lighten = true, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            LightText(text = figure.value, variant = LightTextVariant.Copy, maxLines = 1)
+        }
+    }
+
+    @Composable
+    private fun HealthRow(item: HealthItem) {
+        val today = java.time.LocalDate.now()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                LightText(text = item.label, variant = LightTextVariant.Copy, maxLines = 1)
+                if (item.detail.isNotEmpty()) LightText(text = item.detail, variant = LightTextVariant.Fine, lighten = true, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                LightText(text = Format.time(item.time), variant = LightTextVariant.Copy, monospace = true)
+                LightText(text = Format.dayOf(item.time, today), variant = LightTextVariant.Fine, lighten = true)
+            }
+        }
+    }
+}

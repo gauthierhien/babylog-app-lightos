@@ -26,8 +26,6 @@ import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightText
-import com.thelightphone.sdk.ui.LightTextField
-import com.thelightphone.sdk.ui.LightTextFieldUnderlineStyle
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTopBar
 import com.thelightphone.sdk.ui.LightTopBarCenter
@@ -38,7 +36,6 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-private val FULL_UNDERLINE = LightTextFieldUnderlineStyle(widthFraction = 1f)
 private const val TYPE_NEW = "\u0001new"
 
 class EntryViewModel(val app: Babylog, id: String) : LightViewModel<Unit>() {
@@ -241,16 +238,5 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                 )
             }
         }
-    }
-
-    @Composable
-    private fun ValueField(label: String, value: String, onClick: (() -> Unit)?) {
-        LightTextField(
-            label = "$label:",
-            value = value,
-            placeholder = "",
-            underlineStyleOverrides = FULL_UNDERLINE,
-            onClick = onClick ?: {},
-        )
     }
 }

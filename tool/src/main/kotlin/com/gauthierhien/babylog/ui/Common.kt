@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.thelightphone.sdk.ui.LightScrollBarPosition
 import com.thelightphone.sdk.ui.LightScrollView
+import com.thelightphone.sdk.ui.LightTextField
+import com.thelightphone.sdk.ui.LightTextFieldUnderlineStyle
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
 import com.thelightphone.sdk.ui.LightThemeTokens
@@ -72,3 +74,17 @@ fun BabylogScrollView(
 private const val SCROLL_MARGIN_UNITS = 1.3f
 private const val SCROLLBAR_CENTER_UNITS = 1f
 private val SCROLLBAR_THUMB_HALF = 2.5.dp
+
+/** "Label:" above its value, underlined across the width; tap opens [onClick] (entry sheet, Settings). */
+@Composable
+fun ValueField(label: String, value: String, onClick: (() -> Unit)?) {
+    LightTextField(
+        label = "$label:",
+        value = value,
+        placeholder = "",
+        underlineStyleOverrides = FULL_UNDERLINE,
+        onClick = onClick ?: {},
+    )
+}
+
+private val FULL_UNDERLINE = LightTextFieldUnderlineStyle(widthFraction = 1f)

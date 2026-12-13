@@ -67,6 +67,10 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
         navigateTo({ EntryScreen(it, id) })
     }
 
+    private fun openTrends() {
+        navigateTo(::TrendsScreen)
+    }
+
     private fun openLog() {
         navigateTo(::LogScreen) { id -> if (id != null) openEntry(id) }
     }
@@ -137,9 +141,10 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
                         LightBarButton.Text(text = "STOP", onClick = { actions.stop(e, ZonedDateTime.now()) })
                     },
                     LightBarButton.Text(text = "LOG", onClick = ::openLog),
+                    // STATS keeps the right slot, except during a breastfeed that needs SWITCH there.
                     latest?.takeIf { it.kind == EventType.BREASTFEEDING }?.let { e ->
                         LightBarButton.Text(text = "SWITCH", onClick = { actions.switchSide(e, ZonedDateTime.now()) })
-                    },
+                    } ?: LightBarButton.Text(text = "STATS", onClick = ::openTrends),
                 ),
             )
         }
