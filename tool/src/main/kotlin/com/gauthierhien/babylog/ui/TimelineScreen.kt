@@ -164,7 +164,8 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 1.3f.gridUnitsAsDp(), vertical = 0.5f.gridUnitsAsDp()),
+                // Right edge lines up with the durations of the list below (scrollbar room).
+                .padding(start = 1.3f.gridUnitsAsDp(), end = 2.3f.gridUnitsAsDp(), top = 0.5f.gridUnitsAsDp(), bottom = 0.5f.gridUnitsAsDp()),
             verticalArrangement = Arrangement.spacedBy(0.3f.gridUnitsAsDp()),
         ) {
             if (text != null) {
@@ -181,7 +182,8 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
             ongoing.filter { it.kind == EventType.BREASTFEEDING }.forEach { e ->
                 val d = e.duration(now.toOffsetDateTime()) ?: Duration.ZERO
                 val label = if (d >= Duration.ofMinutes(90)) "Still feeding? ${Format.duration(d)}"
-                else listOfNotNull("Breastfeeding", e.side?.short, Format.duration(d)).joinToString(" · ")
+                // Short enough to fit beside SWITCH and STOP: "Feeding L · 6 min".
+                else listOfNotNull("Feeding", e.side?.short).joinToString(" ") + " · " + Format.duration(d)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     LightText(
                         text = label,

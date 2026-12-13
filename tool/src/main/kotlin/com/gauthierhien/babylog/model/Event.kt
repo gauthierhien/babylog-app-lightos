@@ -27,6 +27,7 @@ enum class EventType(val key: String, val label: String, val hasDuration: Boolea
     /** Lower-case noun for sentences such as "Delete this nap?". */
     val noun: String get() = when (this) {
         WAKE -> "wake-up"
+        WEIGHT -> "weigh-in"
         else -> label.lowercase()
     }
 

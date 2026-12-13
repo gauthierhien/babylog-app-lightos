@@ -34,8 +34,10 @@ fun GrowthChartView(chart: GrowthChart, unit: WeightUnit, modifier: Modifier = M
     val content = LightThemeTokens.colors.content
     val background = LightThemeTokens.colors.background
     val allKg = chart.curves.values.flatten().map { it.second } + chart.points.map { it.kg }
-    val lo = floor(allKg.min()).coerceAtLeast(0.0)
-    val hi = ceil(allKg.max())
+    // Round the scale in the unit shown, so "18 lb" at the top really is 18 lb.
+    val perKg = if (unit == WeightUnit.LB) 1000 / Format.G_PER_OZ / 16 else 1.0
+    val lo = (floor(allKg.min() * perKg) / perKg).coerceAtLeast(0.0)
+    val hi = ceil(allKg.max() * perKg) / perKg
     Column(modifier.fillMaxWidth()) {
         LightText(text = "Weight by age, WHO percentiles (${chart.sex.label.lowercase()}s)", variant = LightTextVariant.Fine, lighten = true)
         LightText(text = Format.weightAxis(hi, unit), variant = LightTextVariant.Superfine, lighten = true, modifier = Modifier.padding(top = 0.4f.gridUnitsAsDp()))
