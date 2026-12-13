@@ -48,7 +48,7 @@ Synthèse au 2026-12-13 : dépôt `light-sdk` 0.4.4 (README « Submitting Your T
 - [x] Aucune permission déclarée, aucun code réseau dans `tool/`
 - [x] README public : description, vie privée, données OMS (pas un avis médical), licence MIT
 - [x] Captures 1080 × 1240 dans `captures/submit/` (exclues de git, restent sur le Mac)
-- [ ] Test de la build release sur le LP3 (étape 3 validée avec le build de dev)
+- [x] Test de la build release sur le LP3 par Gauthier le 2026-12-13 (saisie, édition, suppression, tendances, unités, mode avion), dossier Tool Manager lisible et restauration vérifiée
 - [ ] PR de l'étape 4 mergée sur `main`
 - [ ] Dépôt public (accord Gauthier), tag `v1.0.0`
 - [ ] Tool créé sur le dashboard, images ajoutées, build soumise
