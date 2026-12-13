@@ -51,7 +51,7 @@ class Babylog private constructor(share: LightFileShare) {
 
     companion object {
         /** Keep in step with versionName in lighttool.toml. */
-        const val VERSION = "0.1.0"
+        const val VERSION = "1.0.0"
         const val SOURCE = "github.com/gauthierhien/babylog-app-lightos"
 
         @Volatile private var instance: Babylog? = null
