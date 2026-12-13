@@ -117,3 +117,18 @@ class StoreTest {
         assertEquals(listOf("Carrot"), repo(io).settings.value.recentFoods)
     }
 }
+
+class UnitsTest {
+    @Test
+    fun `changing units leaves stored entries untouched`() {
+        val io = MemoryIo()
+        val repo = EventRepository(io) { PARIS }
+        val actions = com.gauthierhien.babylog.logic.Actions(repo)
+        actions.log(com.gauthierhien.babylog.model.EventType.BOTTLE, at("2026-12-12T08:00"))
+        val path = EventRepository.monthPath(java.time.YearMonth.of(2026, 12))
+        val before = io.read(path)
+        repo.updateSettings { it.copy(volume = "oz", temperature = "f") }
+        kotlin.test.assertEquals(before, io.read(path))
+        kotlin.test.assertEquals("oz", EventRepository(io) { PARIS }.settings.value.volume)
+    }
+}

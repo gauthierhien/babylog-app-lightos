@@ -1,5 +1,7 @@
 package com.gauthierhien.babylog
 
+import com.gauthierhien.babylog.model.Event
+import com.gauthierhien.babylog.model.Details
 import com.gauthierhien.babylog.logic.Actions
 import com.gauthierhien.babylog.logic.Draft
 import com.gauthierhien.babylog.logic.Fields
@@ -21,6 +23,13 @@ import kotlin.test.assertTrue
 class RulesTest {
     private val repo = EventRepository(MemoryIo()) { PARIS }
     private val actions = Actions(repo)
+
+    @Test
+    fun `a weigh-in is created with its weight`() {
+        val w = actions.logWeight(5240, at("2026-12-13T09:00"))
+        assertEquals(5240, repo.find(w.id)?.details?.grams)
+        assertEquals(EventType.WEIGHT, w.kind)
+    }
 
     @Test
     fun `start and stop a nap`() {

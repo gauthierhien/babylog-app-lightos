@@ -16,6 +16,7 @@ import com.gauthierhien.babylog.logic.Draft
 import com.gauthierhien.babylog.logic.Field
 import com.gauthierhien.babylog.logic.Fields
 import com.gauthierhien.babylog.logic.Format
+import com.gauthierhien.babylog.logic.NumberEntry
 import com.gauthierhien.babylog.logic.Option
 import com.gauthierhien.babylog.model.EventType
 import com.gauthierhien.babylog.model.Settings
@@ -25,9 +26,8 @@ import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
+import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
-import com.thelightphone.sdk.ui.LightTextField
-import com.thelightphone.sdk.ui.LightTextFieldUnderlineStyle
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTopBar
 import com.thelightphone.sdk.ui.LightTopBarCenter
@@ -38,7 +38,6 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-private val FULL_UNDERLINE = LightTextFieldUnderlineStyle(widthFraction = 1f)
 private const val TYPE_NEW = "\u0001new"
 
 class EntryViewModel(val app: Babylog, id: String) : LightViewModel<Unit>() {
@@ -52,7 +51,7 @@ class EntryViewModel(val app: Babylog, id: String) : LightViewModel<Unit>() {
 
 /**
  * The sheet of one entry (spec 3.3, 4): times, details and note, all editable after the fact.
- * Nothing is written until DONE (or STOP); DELETE asks on a screen of its own.
+ * Nothing is written until SAVE (or Stop now); the close icon drops the edits. DELETE asks on a screen of its own.
  */
 class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
     LightScreen<Unit, EntryViewModel>(sealedActivity) {
@@ -103,25 +102,28 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
             LightBottomBar(
                 items = listOf(
                     LightBarButton.Text(text = "DELETE", onClick = { confirmDelete(d) }),
-                    if (d.isOngoing) LightBarButton.Text(text = "STOP", onClick = { stop(d) }) else null,
-                    LightBarButton.Text(text = "DONE", enabled = problem == null, onClick = { done(d) }),
+                    // Like Calendar's Edit Event: close drops the edits not saved yet.
+                    LightBarButton.LightIcon(icon = LightIcons.CLOSE, contentDescription = "Cancel", onClick = { goBack() }),
+                    LightBarButton.Text(text = "SAVE", enabled = problem == null, onClick = { save(d) }),
                 ),
             )
         }
     }
 
-    private fun done(d: Draft) {
+    private fun save(d: Draft) {
         val now = ZonedDateTime.now()
         if (d.problem(now) != null) return
         actions.save(d.toEvent(), now)
         goBack()
     }
 
+    /** Saves the edits, then ends it now like STOP in the timeline header (even in its first minute). */
     private fun stop(d: Draft) {
         val now = ZonedDateTime.now()
-        val ended = d.ended(now)
-        if (ended.problem(now) != null) return
-        actions.save(ended.toEvent(), now)
+        if (d.problem(now) != null) return
+        val edited = d.toEvent()
+        actions.save(edited, now)
+        actions.stop(edited, now)
         goBack()
     }
 
@@ -161,6 +163,17 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                     if (t != null) viewModel.update { it.withEndTime(t) }
                 }
             }
+            if (end == null && d.isOngoing) {
+                // Ends it now and saves, like STOP in the timeline header.
+                LightText(
+                    text = "Stop now",
+                    variant = LightTextVariant.Copy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .lightClickable { stop(d) }
+                        .padding(vertical = 0.6f.gridUnitsAsDp()),
+                )
+            }
             if (end != null) ValueField("Duration", Format.duration(java.time.Duration.between(d.start, end)), onClick = null)
         }
     }
@@ -173,7 +186,15 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                     if (picked != null) viewModel.update { it.copy(details = field.set(it.details, picked.key)) }
                 }
             }
-            is Field.Quantity -> QuantityField(field, d)
+            is Field.Quantity -> {
+                val value = field.get(d.details)
+                ValueField(field.label, value?.let(field.display).orEmpty()) {
+                    val placeholder = value?.let { NumberEntry.show(field.toShown(it), field.fractionDigits) }
+                    navigateTo({ NumberPadScreen(it, field.label, field.unit, placeholder, field.fractionDigits, field.shownMin, field.shownMax) }) { typed ->
+                        if (typed != null) viewModel.update { it.copy(details = field.set(it.details, field.fromShown(typed))) }
+                    }
+                }
+            }
             is Field.Text -> ValueField(field.label, field.get(d.details).orEmpty()) {
                 val recent = field.suggestions(settings)
                 if (recent.isEmpty()) typeText(field, d)
@@ -206,51 +227,5 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                 if (result is LightTextEditResult.Submitted) viewModel.update { it.copy(note = result.text) }
             }
         }
-    }
-
-    /** "-" and "+" around the value; the first tap on an empty value sets a usual one. */
-    @Composable
-    private fun QuantityField(field: Field.Quantity, d: Draft) {
-        val value = field.get(d.details)
-        fun change(by: Double) = viewModel.update {
-            val current = field.get(it.details)
-            val next = if (current == null) field.start else (current + by).coerceIn(field.min, field.max)
-            it.copy(details = field.set(it.details, next))
-        }
-        Column(Modifier.fillMaxWidth()) {
-            LightText(text = "${field.label}:", variant = LightTextVariant.Detail, modifier = Modifier.padding(top = 1f.gridUnitsAsDp()))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                LightText(
-                    text = "–",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    modifier = Modifier.weight(1f).lightClickable { change(-field.step) }.padding(vertical = 0.4f.gridUnitsAsDp()),
-                )
-                LightText(
-                    text = value?.let(field.display) ?: "Not set",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    lighten = value == null,
-                    modifier = Modifier.weight(2f),
-                )
-                LightText(
-                    text = "+",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    modifier = Modifier.weight(1f).lightClickable { change(field.step) }.padding(vertical = 0.4f.gridUnitsAsDp()),
-                )
-            }
-        }
-    }
-
-    @Composable
-    private fun ValueField(label: String, value: String, onClick: (() -> Unit)?) {
-        LightTextField(
-            label = "$label:",
-            value = value,
-            placeholder = "",
-            underlineStyleOverrides = FULL_UNDERLINE,
-            onClick = onClick ?: {},
-        )
     }
 }

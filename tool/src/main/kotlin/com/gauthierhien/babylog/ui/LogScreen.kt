@@ -11,6 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.gauthierhien.babylog.Babylog
+import com.gauthierhien.babylog.logic.Field
+import com.gauthierhien.babylog.logic.Fields
+import com.gauthierhien.babylog.logic.NumberEntry
 import com.gauthierhien.babylog.logic.Format
 import com.gauthierhien.babylog.model.EventType
 import com.thelightphone.sdk.LightScreen
@@ -28,6 +31,7 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import java.time.YearMonth
 import java.time.ZonedDateTime
+import kotlin.math.roundToInt
 
 class LogViewModel(val app: Babylog) : LightViewModel<String?>()
 
@@ -48,6 +52,15 @@ class LogScreen(sealedActivity: SealedLightActivity) : LightScreen<String?, LogV
             type == EventType.NOTE -> editText(title = "Note", text = "") { result ->
                 if (result is LightTextEditResult.Submitted) actions.logNote(result.text, ZonedDateTime.now())
                 goBack(null)
+            }
+            // The weight is typed first; its sheet then opens to set the time of a weigh-in at the doctor's.
+            type == EventType.WEIGHT -> {
+                val field = Fields.of(EventType.WEIGHT, actions.settings()).filterIsInstance<Field.Quantity>().first()
+                val latest = actions.last(EventType.WEIGHT, now)?.details?.grams
+                val placeholder = latest?.let { NumberEntry.show(field.toShown(it.toDouble()), field.fractionDigits) }
+                navigateTo({ NumberPadScreen(it, field.label, field.unit, placeholder, field.fractionDigits, field.shownMin, field.shownMax) }) { typed ->
+                    goBack(typed?.let { actions.logWeight(field.fromShown(it).roundToInt(), ZonedDateTime.now()).id })
+                }
             }
             // Already running: open it rather than starting a second one (rule 1).
             type.hasDuration && actions.ongoing(type) != null -> goBack(actions.ongoing(type)!!.id)

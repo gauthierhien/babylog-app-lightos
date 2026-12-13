@@ -2,6 +2,7 @@ package com.gauthierhien.babylog.logic
 
 import com.gauthierhien.babylog.model.TemperatureUnit
 import com.gauthierhien.babylog.model.VolumeUnit
+import com.gauthierhien.babylog.model.WeightUnit
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -56,9 +57,50 @@ object Format {
         TemperatureUnit.FAHRENHEIT -> "%.1f °F".format(Locale.US, celsius * 9 / 5 + 32)
     }
 
+    /** "5.24 kg" or "11 lb 9 oz". */
+    fun weight(grams: Int, unit: WeightUnit): String = when (unit) {
+        WeightUnit.KG -> "%.2f kg".format(Locale.US, grams / 1000.0)
+        WeightUnit.LB -> {
+            val oz = (grams / G_PER_OZ).roundToInt()
+            "${oz / 16} lb ${oz % 16} oz"
+        }
+    }
+
+    /** Short form for a chart axis: "6 kg", "13 lb". */
+    fun weightAxis(kg: Double, unit: WeightUnit): String = when (unit) {
+        WeightUnit.KG -> "${kg.roundToInt()} kg"
+        WeightUnit.LB -> "${(kg * 1000 / G_PER_OZ / 16).roundToInt()} lb"
+    }
+
     fun firstLine(text: String): String = text.trim().lineSequence().firstOrNull().orEmpty()
 
+    /**
+     * Age from the birth date (rule 12): "3 weeks 2 days" before 2 months, then
+     * "2 months 10 days", then "1 year 3 months". Null before birth.
+     */
+    fun age(birth: LocalDate, today: LocalDate): String? {
+        if (today.isBefore(birth)) return null
+        val p = java.time.Period.between(birth, today)
+        val months = p.toTotalMonths()
+        fun plural(n: Long, word: String) = "$n $word" + if (n == 1L) "" else "s"
+        return when {
+            months < 2 -> {
+                val days = java.time.temporal.ChronoUnit.DAYS.between(birth, today)
+                if (days < 7) plural(days, "day")
+                else listOf(plural(days / 7, "week"), plural(days % 7, "day").takeIf { days % 7 > 0 }).filterNotNull().joinToString(" ")
+            }
+            months < 24 -> listOf(plural(months, "month"), plural(p.days.toLong(), "day").takeIf { p.days > 0 }).filterNotNull().joinToString(" ")
+            else -> listOf(plural(p.years.toLong(), "year"), plural(p.months.toLong(), "month").takeIf { p.months > 0 }).filterNotNull().joinToString(" ")
+        }
+    }
+
+    private val dateLong = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+
+    /** "Oct 2, 2026". */
+    fun date(d: LocalDate): String = dateLong.format(d)
+
     const val ML_PER_OZ = 29.5735
+    const val G_PER_OZ = 28.349523
 
     fun ozToMl(oz: Double): Int = (oz * ML_PER_OZ).roundToInt()
 }

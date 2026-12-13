@@ -41,7 +41,9 @@ Légende : **[Fait]** constaté, **[Décision]** choix arrêté, **[Hypothèse]*
 - Réglages : prénom, date de naissance (âge affiché), unités.
 - Données locales en JSON, visibles dans le Tool Manager et sauvegardées par les backups LightOS.
 
-**Exclus v1.** Recommandations de sieste, notifications et rappels, plusieurs bébés, synchronisation entre deux téléphones, export CSV, courbes de croissance (poids, taille), photos.
+- Pesée et courbe de poids comparée aux percentiles OMS (ajouté le 2026-12-13, GAU-590).
+
+**Exclus v1.** Recommandations de sieste, notifications et rappels, plusieurs bébés, synchronisation entre deux téléphones, export CSV, courbe de taille, photos.
 
 **Plus tard (backlog).** Deuxième bébé, export CSV via Tool Manager, poids et taille, pauses dans une sieste, sync entre parents.
 
@@ -77,6 +79,12 @@ Légende : **[Fait]** constaté, **[Décision]** choix arrêté, **[Hypothèse]*
 1. Depuis la timeline, `STATS`.
 2. Écran Tendances : période 7 jours (défaut) ou 30 jours, une page par catégorie (Sommeil, Repas, Couches, Santé), chiffres clés en haut, graphique dessous.
 3. Flèches ou tap pour changer de catégorie.
+
+### 3.6 bis Barre de la timeline (décidé le 2026-12-13)
+- Barre native icône, texte, icône : roue crantée (Settings) à gauche, `STATS` au centre, `+` (Log) à droite.
+- `STOP` et `SWITCH` d'un événement en cours sont dans l'en-tête d'état, à droite de "Asleep 25 min" ou de la ligne d'allaitement.
+- Trends : catégories Sleep, Feeding, Diapers, Growth, Health. Growth montre les pesées selon l'âge sur les percentiles OMS 3, 15, 50, 85, 97 (poids pour l'âge, 0 à 24 mois, selon le sexe), avec dernier poids, percentile et prise par semaine. La période 7 / 30 jours ne s'y applique pas.
+- Settings : Name, Birth date, Age, Sex, Volume (ml / oz), Temperature (°C / °F), Weight (kg / lb), About.
 
 ### 3.7 Premier lancement
 1. Timeline vide avec "No entries today. Tap LOG to add one."
@@ -135,6 +143,7 @@ Contraintes connues des tools précédents [Fait, Countdowns et Trails] : pas d'
 | `diaper` | Diaper | Ponctuel | `content`: dry / wet / dirty / mixed |
 | `temperature` | Temperature | Ponctuel | `celsius` (pas de 0,1) |
 | `medication` | Medication | Ponctuel | `name` (texte, derniers noms proposés) ; `dose` (texte) |
+| `weight` | Weight | Ponctuel | `grams` (pas de 10 g, ou 1 oz en lb) ; ajouté le 2026-12-13 |
 | `note` | Note | Ponctuel | aucun : le texte va dans `note` (obligatoire, non vide) ; la timeline affiche sa première ligne |
 
 ### 5.3 Stockage [Décision]

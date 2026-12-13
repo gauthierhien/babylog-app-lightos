@@ -72,6 +72,14 @@ class Actions(private val repo: EventRepository) {
         return event
     }
 
+    /** A weigh-in is created with its weight, typed on the number pad first (like a note's text). */
+    fun logWeight(grams: Int, at: ZonedDateTime, now: ZonedDateTime = at): Event {
+        ensureRecentMonths(now)
+        val event = Event.create(EventType.WEIGHT, at, Details(grams = grams), now = now)
+        repo.upsert(event)
+        return event
+    }
+
     /** Ends an entry in progress at [at] (spec 3.2). */
     fun stop(event: Event, at: ZonedDateTime, now: ZonedDateTime = at): Event {
         if (!event.isOngoing) return event

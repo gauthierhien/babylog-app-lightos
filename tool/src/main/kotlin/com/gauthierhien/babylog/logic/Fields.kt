@@ -7,6 +7,7 @@ import com.gauthierhien.babylog.model.Settings
 import com.gauthierhien.babylog.model.Side
 import com.gauthierhien.babylog.model.TemperatureUnit
 import com.gauthierhien.babylog.model.VolumeUnit
+import com.gauthierhien.babylog.model.WeightUnit
 import java.time.OffsetDateTime
 import kotlin.math.roundToInt
 
@@ -27,15 +28,24 @@ sealed interface Field {
     /** A number changed with - and +. */
     data class Quantity(
         override val label: String,
+        /** Stored value (ml, °C, grams). */
         val get: (Details) -> Double?,
         val set: (Details, Double?) -> Details,
-        /** Value used on the first tap when nothing is set yet. */
-        val start: Double,
-        val step: Double,
+        /** Accepted range, in stored units. */
         val min: Double,
         val max: Double,
         val display: (Double) -> String,
-    ) : Field
+        /** Unit shown under the number pad, and the decimals it takes. */
+        val unit: String,
+        val fractionDigits: Int,
+        /** Stored unit to the unit shown, and back. */
+        val toShown: (Double) -> Double = { it },
+        val fromShown: (Double) -> Double = { it },
+    ) : Field {
+        /** What the pad accepts, in the unit shown. */
+        val shownMin: Double get() = minOf(toShown(min), toShown(max))
+        val shownMax: Double get() = maxOf(toShown(min), toShown(max))
+    }
 
     /** Free text typed with the LightOS keyboard; [suggestions] are recent values. */
     data class Text(
@@ -67,11 +77,13 @@ object Fields {
         label = label,
         get = { it.ml?.toDouble() },
         set = { d, v -> d.copy(ml = v?.roundToInt()) },
-        start = 90.0,
-        step = if (unit == VolumeUnit.OZ) Format.ML_PER_OZ / 2 else 10.0,
-        min = 0.0,
+        min = 1.0,
         max = 500.0,
         display = { Format.volume(it.roundToInt(), unit) },
+        unit = if (unit == VolumeUnit.OZ) "oz" else "ml",
+        fractionDigits = if (unit == VolumeUnit.OZ) 1 else 0,
+        toShown = { if (unit == VolumeUnit.OZ) it / Format.ML_PER_OZ else it },
+        fromShown = { if (unit == VolumeUnit.OZ) it * Format.ML_PER_OZ else it },
     )
 
     fun of(type: EventType, settings: Settings): List<Field> = when (type) {
@@ -104,16 +116,33 @@ object Fields {
                 label = "Temperature",
                 get = { it.celsius },
                 set = { d, v -> d.copy(celsius = v?.let { c -> (c * 10).roundToInt() / 10.0 }) },
-                start = 37.0,
-                step = 0.1,
                 min = 34.0,
                 max = 43.0,
                 display = { Format.temperature(it, settings.temperatureUnit) },
+                unit = if (settings.temperatureUnit == TemperatureUnit.FAHRENHEIT) "°F" else "°C",
+                fractionDigits = 1,
+                toShown = { if (settings.temperatureUnit == TemperatureUnit.FAHRENHEIT) it * 9 / 5 + 32 else it },
+                fromShown = { if (settings.temperatureUnit == TemperatureUnit.FAHRENHEIT) (it - 32) * 5 / 9 else it },
             ),
         )
         EventType.MEDICATION -> listOf(
             Field.Text("Name", { it.name }, { d, v -> d.copy(name = v) }, { it.recentMedications }),
             Field.Text("Dose", { it.dose }, { d, v -> d.copy(dose = v) }),
+        )
+        EventType.WEIGHT -> listOf(
+            Field.Quantity(
+                label = "Weight",
+                get = { it.grams?.toDouble() },
+                set = { d, v -> d.copy(grams = v?.roundToInt()) },
+                min = 500.0,
+                max = 25000.0,
+                display = { Format.weight(it.roundToInt(), settings.weightUnit) },
+                // kg to the gram; pounds as a decimal (11.6 lb), shown as lb and oz elsewhere.
+                unit = if (settings.weightUnit == WeightUnit.LB) "lb" else "kg",
+                fractionDigits = if (settings.weightUnit == WeightUnit.LB) 2 else 3,
+                toShown = { if (settings.weightUnit == WeightUnit.LB) it / Format.G_PER_OZ / 16 else it / 1000 },
+                fromShown = { if (settings.weightUnit == WeightUnit.LB) it * 16 * Format.G_PER_OZ else it * 1000 },
+            ),
         )
         EventType.NOTE -> emptyList()
     }
@@ -133,6 +162,7 @@ object Fields {
             EventType.DIAPER -> listOf(label(CONTENT, d.content))
             EventType.TEMPERATURE -> listOf(d.celsius?.let { Format.temperature(it, settings.temperatureUnit) })
             EventType.MEDICATION -> listOf(d.name, d.dose)
+            EventType.WEIGHT -> listOf(d.grams?.let { Format.weight(it, settings.weightUnit) })
             EventType.NOTE, null -> emptyList()
         }
         val note = Format.firstLine(event.note).takeIf { it.isNotEmpty() }
