@@ -16,6 +16,7 @@ import com.gauthierhien.babylog.logic.Draft
 import com.gauthierhien.babylog.logic.Field
 import com.gauthierhien.babylog.logic.Fields
 import com.gauthierhien.babylog.logic.Format
+import com.gauthierhien.babylog.logic.NumberEntry
 import com.gauthierhien.babylog.logic.Option
 import com.gauthierhien.babylog.model.EventType
 import com.gauthierhien.babylog.model.Settings
@@ -170,7 +171,15 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
                     if (picked != null) viewModel.update { it.copy(details = field.set(it.details, picked.key)) }
                 }
             }
-            is Field.Quantity -> QuantityField(field, d)
+            is Field.Quantity -> {
+                val value = field.get(d.details)
+                ValueField(field.label, value?.let(field.display).orEmpty()) {
+                    val placeholder = value?.let { NumberEntry.show(field.toShown(it), field.fractionDigits) }
+                    navigateTo({ NumberPadScreen(it, field.label, field.unit, placeholder, field.fractionDigits, field.shownMin, field.shownMax) }) { typed ->
+                        if (typed != null) viewModel.update { it.copy(details = field.set(it.details, field.fromShown(typed))) }
+                    }
+                }
+            }
             is Field.Text -> ValueField(field.label, field.get(d.details).orEmpty()) {
                 val recent = field.suggestions(settings)
                 if (recent.isEmpty()) typeText(field, d)
@@ -201,41 +210,6 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String) :
         ValueField(if (primary) "Text" else "Note", d.note) {
             editText(title = "Note", text = d.note) { result ->
                 if (result is LightTextEditResult.Submitted) viewModel.update { it.copy(note = result.text) }
-            }
-        }
-    }
-
-    /** "-" and "+" around the value; the first tap on an empty value sets a usual one. */
-    @Composable
-    private fun QuantityField(field: Field.Quantity, d: Draft) {
-        val value = field.get(d.details)
-        fun change(by: Double) = viewModel.update {
-            val current = field.get(it.details)
-            val next = if (current == null) field.start else (current + by).coerceIn(field.min, field.max)
-            it.copy(details = field.set(it.details, next))
-        }
-        Column(Modifier.fillMaxWidth()) {
-            LightText(text = "${field.label}:", variant = LightTextVariant.Detail, modifier = Modifier.padding(top = 1f.gridUnitsAsDp()))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                LightText(
-                    text = "–",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    modifier = Modifier.weight(1f).lightClickable { change(-field.step) }.padding(vertical = 0.4f.gridUnitsAsDp()),
-                )
-                LightText(
-                    text = value?.let(field.display) ?: "Not set",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    lighten = value == null,
-                    modifier = Modifier.weight(2f),
-                )
-                LightText(
-                    text = "+",
-                    variant = LightTextVariant.Heading,
-                    align = TextAlign.Center,
-                    modifier = Modifier.weight(1f).lightClickable { change(field.step) }.padding(vertical = 0.4f.gridUnitsAsDp()),
-                )
             }
         }
     }

@@ -13,6 +13,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.unit.dp
 import com.thelightphone.sdk.ui.LightScrollBarPosition
 import com.thelightphone.sdk.ui.LightScrollView
@@ -88,3 +90,28 @@ fun ValueField(label: String, value: String, onClick: (() -> Unit)?) {
 }
 
 private val FULL_UNDERLINE = LightTextFieldUnderlineStyle(widthFraction = 1f)
+
+/**
+ * Horizontal swipe, no animation (LightOS): a drag wider than a fifth of the width calls
+ * [onSwipeLeft] (finger to the left: next) or [onSwipeRight] (previous) once it ends. Vertical
+ * drags are left to the scroll view.
+ */
+fun Modifier.horizontalSwipe(onSwipeLeft: () -> Unit, onSwipeRight: () -> Unit): Modifier =
+    pointerInput(onSwipeLeft, onSwipeRight) {
+        var dx = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { dx = 0f },
+            onDragEnd = {
+                val threshold = size.width / 5f
+                when {
+                    dx <= -threshold -> onSwipeLeft()
+                    dx >= threshold -> onSwipeRight()
+                }
+            },
+            onDragCancel = { dx = 0f },
+            onHorizontalDrag = { change, amount ->
+                dx += amount
+                change.consume()
+            },
+        )
+    }

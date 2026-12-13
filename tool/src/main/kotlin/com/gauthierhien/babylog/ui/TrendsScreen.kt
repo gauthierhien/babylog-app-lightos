@@ -79,7 +79,8 @@ class TrendsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Tren
                 rightButton = LightBarButton.LightIcon(LightIcons.ARROW_RIGHT, contentDescription = "Next category", onClick = { viewModel.show(category.next()) }),
             )
 
-            BabylogScrollView(Modifier.weight(1f)) {
+            // Swipe left for the next category, right for the previous one, like the arrows.
+            BabylogScrollView(Modifier.weight(1f).horizontalSwipe(onSwipeLeft = { viewModel.show(category.next()) }, onSwipeRight = { viewModel.show(category.previous()) })) {
                 Column(
                     modifier = Modifier.padding(top = 0.6f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
                     verticalArrangement = Arrangement.spacedBy(0.8f.gridUnitsAsDp()),

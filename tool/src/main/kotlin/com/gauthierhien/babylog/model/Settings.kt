@@ -32,7 +32,15 @@ data class Settings(
     /** Most recent first, at most [RECENT_MAX]. */
     val recentFoods: List<String> = emptyList(),
     val recentMedications: List<String> = emptyList(),
+    /** The Welcome screen was completed or skipped. */
+    val onboarded: Boolean = false,
 ) {
+    /**
+     * The Welcome screen shows on the first launch only. Installs from before it existed that
+     * already have a name or a birth date count as set up.
+     */
+    val needsOnboarding: Boolean get() = !onboarded && name.isBlank() && birthDate == null
+
     val volumeUnit: VolumeUnit get() = VolumeUnit.entries.firstOrNull { it.key == volume } ?: VolumeUnit.ML
     val temperatureUnit: TemperatureUnit get() = TemperatureUnit.entries.firstOrNull { it.key == temperature } ?: TemperatureUnit.CELSIUS
     val weightUnit: WeightUnit get() = WeightUnit.entries.firstOrNull { it.key == weight } ?: WeightUnit.KG

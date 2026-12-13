@@ -25,10 +25,10 @@ class RulesTest {
     private val actions = Actions(repo)
 
     @Test
-    fun `a new weigh-in starts from the latest weight`() {
-        assertNull(actions.log(EventType.WEIGHT, at("2026-12-01T09:00")).details.grams)
-        repo.upsert(Event.create(EventType.WEIGHT, at("2026-12-06T09:00"), Details(grams = 5220)))
-        assertEquals(5220, actions.log(EventType.WEIGHT, at("2026-12-13T09:00")).details.grams)
+    fun `a weigh-in is created with its weight`() {
+        val w = actions.logWeight(5240, at("2026-12-13T09:00"))
+        assertEquals(5240, repo.find(w.id)?.details?.grams)
+        assertEquals(EventType.WEIGHT, w.kind)
     }
 
     @Test

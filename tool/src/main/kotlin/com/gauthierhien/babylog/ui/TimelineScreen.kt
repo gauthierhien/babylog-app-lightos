@@ -84,6 +84,11 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
         val today = now.toLocalDate()
         val zone = ZoneId.systemDefault()
 
+        // First launch: the Welcome screen asks for the baby's details (once).
+        LaunchedEffect(Unit) {
+            if (viewModel.app.repo.settings.value.needsOnboarding) navigateTo(::WelcomeScreen)
+        }
+
         LaunchedEffect(day) {
             val m = YearMonth.from(day)
             viewModel.app.repo.ensureLoaded(m, m.minusMonths(1), YearMonth.from(today))
@@ -111,10 +116,11 @@ class TimelineScreen(sealedActivity: SealedLightActivity) :
 
             if (day == today) StatusHeader(events, ongoing, now)
 
-            BabylogScrollView(Modifier.weight(1f)) {
+            // Swipe right for the day before, left for the day after (never past today).
+            BabylogScrollView(Modifier.weight(1f).horizontalSwipe(onSwipeLeft = { viewModel.show(day.plusDays(1)) }, onSwipeRight = { viewModel.show(day.minusDays(1)) })) {
                 if (items.isEmpty()) {
                     LightText(
-                        text = if (day == today) "No entries today. Tap LOG to add one." else "No entries.",
+                        text = if (day == today) "No entries today. Tap + to add one." else "No entries.",
                         variant = LightTextVariant.Copy,
                         lighten = true,
                         modifier = Modifier.padding(top = 1f.gridUnitsAsDp()),

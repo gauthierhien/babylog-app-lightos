@@ -9,6 +9,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.gauthierhien.babylog.Babylog
+import com.gauthierhien.babylog.model.Settings
+import com.gauthierhien.babylog.store.EventRepository
 import com.gauthierhien.babylog.logic.Format
 import com.gauthierhien.babylog.logic.Option
 import com.gauthierhien.babylog.model.Sex
@@ -46,7 +48,6 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
         val settings by repo.settings.collectAsState()
         val damaged by repo.damaged.collectAsState()
         val today = rememberMinuteClock().toLocalDate()
-        val birth = settings.birthDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
         BabylogScaffold {
             LightTopBar(
@@ -55,41 +56,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
             )
             BabylogScrollView(Modifier.weight(1f)) {
                 Column(verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp())) {
-                    ValueField("Name", settings.name) {
-                        editText(title = "Name", text = settings.name, singleLine = true) { result ->
-                            if (result is LightTextEditResult.Submitted) repo.updateSettings { it.copy(name = result.text.trim()) }
-                        }
-                    }
-                    ValueField("Birth date", birth?.let(Format::date).orEmpty()) {
-                        navigateTo({ DatePickerScreen(it, birth ?: today) }) { date ->
-                            if (date != null) repo.updateSettings { it.copy(birthDate = date.toString()) }
-                        }
-                    }
-                    birth?.let { Format.age(it, today) }?.let { ValueField("Age", it, onClick = null) }
-                    ValueField("Sex", settings.babySex?.label.orEmpty()) {
-                        val options = Sex.entries.map { Option(it.key, it.label) }
-                        navigateTo({ ChoiceScreen(it, "Sex", options, settings.sex) }) { picked ->
-                            if (picked != null) repo.updateSettings { it.copy(sex = picked.key) }
-                        }
-                    }
-                    ValueField("Volume", if (settings.volumeUnit == VolumeUnit.ML) "ml" else "oz") {
-                        repo.updateSettings {
-                            it.copy(volume = if (it.volumeUnit == VolumeUnit.ML) VolumeUnit.OZ.key else VolumeUnit.ML.key)
-                        }
-                    }
-                    ValueField("Temperature", if (settings.temperatureUnit == TemperatureUnit.CELSIUS) "°C" else "°F") {
-                        repo.updateSettings {
-                            it.copy(
-                                temperature = if (it.temperatureUnit == TemperatureUnit.CELSIUS) TemperatureUnit.FAHRENHEIT.key
-                                else TemperatureUnit.CELSIUS.key,
-                            )
-                        }
-                    }
-                    ValueField("Weight", if (settings.weightUnit == WeightUnit.KG) "kg" else "lb") {
-                        repo.updateSettings {
-                            it.copy(weight = if (it.weightUnit == WeightUnit.KG) WeightUnit.LB.key else WeightUnit.KG.key)
-                        }
-                    }
+                    BabyFields(repo, settings, today)
                     ValueField("About", "Version ${Babylog.VERSION}") { navigateTo(::AboutScreen) }
                     if (damaged.isNotEmpty()) {
                         LightText(
@@ -102,6 +69,50 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Se
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The baby and the units: shared by Settings and the Welcome screen of the first launch.
+ * Units only change what the screens show: entries stay in ml, °C and grams.
+ */
+@Composable
+fun LightScreen<*, *>.BabyFields(repo: EventRepository, settings: Settings, today: LocalDate) {
+    val birth = settings.birth
+    ValueField("Name", settings.name) {
+        editText(title = "Name", text = settings.name, singleLine = true) { result ->
+            if (result is LightTextEditResult.Submitted) repo.updateSettings { it.copy(name = result.text.trim()) }
+        }
+    }
+    ValueField("Birth date", birth?.let(Format::date).orEmpty()) {
+        navigateTo({ DatePickerScreen(it, birth ?: today) }) { date ->
+            if (date != null) repo.updateSettings { it.copy(birthDate = date.toString()) }
+        }
+    }
+    birth?.let { Format.age(it, today) }?.let { ValueField("Age", it, onClick = null) }
+    ValueField("Sex", settings.babySex?.label.orEmpty()) {
+        val options = Sex.entries.map { Option(it.key, it.label) }
+        navigateTo({ ChoiceScreen(it, "Sex", options, settings.sex) }) { picked ->
+            if (picked != null) repo.updateSettings { it.copy(sex = picked.key) }
+        }
+    }
+    ValueField("Volume", if (settings.volumeUnit == VolumeUnit.ML) "ml" else "oz") {
+        repo.updateSettings {
+            it.copy(volume = if (it.volumeUnit == VolumeUnit.ML) VolumeUnit.OZ.key else VolumeUnit.ML.key)
+        }
+    }
+    ValueField("Temperature", if (settings.temperatureUnit == TemperatureUnit.CELSIUS) "°C" else "°F") {
+        repo.updateSettings {
+            it.copy(
+                temperature = if (it.temperatureUnit == TemperatureUnit.CELSIUS) TemperatureUnit.FAHRENHEIT.key
+                else TemperatureUnit.CELSIUS.key,
+            )
+        }
+    }
+    ValueField("Weight", if (settings.weightUnit == WeightUnit.KG) "kg" else "lb") {
+        repo.updateSettings {
+            it.copy(weight = if (it.weightUnit == WeightUnit.KG) WeightUnit.LB.key else WeightUnit.KG.key)
         }
     }
 }

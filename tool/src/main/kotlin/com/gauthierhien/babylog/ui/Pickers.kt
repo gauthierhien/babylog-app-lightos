@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
+import com.gauthierhien.babylog.logic.NumberEntry
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
@@ -241,3 +242,100 @@ class TimePickerScreen(sealedActivity: SealedLightActivity, private val title: S
     }
 }
 
+
+class NumberPadViewModel(initial: NumberEntry) : LightViewModel<Double?>() {
+    private val _entry = MutableStateFlow(initial)
+    val entry = _entry.asStateFlow()
+    fun type(key: Char) {
+        _entry.value = _entry.value.type(key)
+    }
+    fun erase() {
+        _entry.value = _entry.value.erase()
+    }
+}
+
+/**
+ * Number pad for a quantity, copied from the amount screen of the Subscriptions tool: big
+ * number, unit in grey below, 1 to 9, point, 0 and erase, CLOSE and SET in the bar. It starts
+ * empty with the current value as a grey placeholder; SET stays off until the value is in
+ * range. Returns the value in [unit], or null when closed.
+ */
+class NumberPadScreen(
+    sealedActivity: SealedLightActivity,
+    private val title: String,
+    private val unit: String,
+    private val placeholder: String?,
+    private val fractionDigits: Int,
+    private val min: Double,
+    private val max: Double,
+) : LightScreen<Double?, NumberPadViewModel>(sealedActivity) {
+
+    override val viewModelClass = NumberPadViewModel::class.java
+    override fun createViewModel() = NumberPadViewModel(NumberEntry(fractionDigits = fractionDigits, min = min, max = max))
+
+    @Composable
+    override fun Content() {
+        val entry by viewModel.entry.collectAsState()
+        val outOfRange = entry.text.isNotEmpty() && !entry.inRange
+        BabylogScaffold {
+            LightTopBar(center = LightTopBarCenter.Text(title))
+            LightText(
+                text = entry.text.ifEmpty { placeholder ?: "0" },
+                variant = LightTextVariant.Title,
+                align = TextAlign.Center,
+                lighten = entry.text.isEmpty(),
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            LightText(
+                text = if (outOfRange) "${NumberEntry.show(min, fractionDigits)} to ${NumberEntry.show(max, fractionDigits)} $unit" else unit,
+                variant = LightTextVariant.Fine,
+                align = TextAlign.Center,
+                lighten = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 3f.gridUnitsAsDp(), vertical = 0.5f.gridUnitsAsDp()),
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                listOf("123", "456", "789", ".0<").forEach { row ->
+                    Row(Modifier.fillMaxWidth()) { row.forEach { key -> PadKey(key) } }
+                }
+            }
+            LightBottomBar(
+                items = listOf(
+                    LightBarButton.LightIcon(icon = LightIcons.CLOSE, contentDescription = "Close", onClick = { goBack(null) }),
+                    null,
+                    LightBarButton.Text(text = "SET", enabled = entry.inRange, onClick = { if (entry.inRange) goBack(entry.value) }),
+                ),
+            )
+        }
+    }
+
+    @Composable
+    private fun androidx.compose.foundation.layout.RowScope.PadKey(key: Char) {
+        val shown = key != '.' || fractionDigits > 0
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .then(
+                    when {
+                        !shown -> Modifier
+                        key == '<' -> Modifier.lightClickable { viewModel.erase() }
+                        else -> Modifier.lightClickable { viewModel.type(key) }
+                    },
+                )
+                .padding(vertical = 0.5f.gridUnitsAsDp()),
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                !shown -> Unit
+                key == '<' -> LightIcon(icon = LightIcons.BACK, contentDescription = "Erase")
+                else -> LightText(text = key.toString(), variant = LightTextVariant.Heading, align = TextAlign.Center)
+            }
+        }
+    }
+}

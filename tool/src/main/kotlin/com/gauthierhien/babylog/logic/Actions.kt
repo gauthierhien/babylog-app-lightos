@@ -57,10 +57,6 @@ class Actions(private val repo: EventRepository) {
                 val side = Side.of(settings.lastDetails[type.key]?.side)?.other() ?: Side.LEFT
                 Details(segments = listOf(Segment(side.key, Event.stamp(at.truncatedTo(ChronoUnit.MINUTES)))))
             }
-            // A weigh-in starts from the latest weight, so - and + only cover the change since.
-            EventType.WEIGHT -> settings.defaultsFor(type).let { d ->
-                d.copy(grams = last(EventType.WEIGHT, at)?.details?.grams ?: d.grams)
-            }
             else -> settings.defaultsFor(type)
         }
         val event = Event.create(type, at, details, now = now)
@@ -72,6 +68,14 @@ class Actions(private val repo: EventRepository) {
     fun logNote(text: String, at: ZonedDateTime, now: ZonedDateTime = at): Event? {
         if (text.isBlank()) return null
         val event = Event.create(EventType.NOTE, at, note = text.trim(), now = now)
+        repo.upsert(event)
+        return event
+    }
+
+    /** A weigh-in is created with its weight, typed on the number pad first (like a note's text). */
+    fun logWeight(grams: Int, at: ZonedDateTime, now: ZonedDateTime = at): Event {
+        ensureRecentMonths(now)
+        val event = Event.create(EventType.WEIGHT, at, Details(grams = grams), now = now)
         repo.upsert(event)
         return event
     }
