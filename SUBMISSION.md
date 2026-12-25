@@ -32,7 +32,7 @@ Synthèse au 2026-12-13 : dépôt `light-sdk` 0.4.4 (README « Submitting Your T
 6. Page du tool → Submit build : ref git `v1.0.0` et changelog « First release. ». Une seule build active à la fois.
 7. Attendre la build ; en cas d'erreur, « view details » puis « retry build ». En cas de succès : bouton « download apk » et une version « pending approval ».
 8. Revue par l'équipe Light, retours par e-mail. Contact : tools@thelightphone.com (les rapports doivent être écrits par un humain, cf. CONTRIBUTING).
-9. Publication sur [tools.thelightphone.com](https://tools.thelightphone.com/). Genre suggéré : Health (ou Lifestyle) s'il existe dans la liste du dashboard, sinon Productivity comme Countdowns et Subscriptions.
+9. Publication sur [tools.thelightphone.com](https://tools.thelightphone.com/). Tags retenus : Parental et Health & Fitness (il n'existe ni Health seul ni Lifestyle).
 
 ## Points d'expérience (Countdowns, Subscriptions)
 
@@ -49,7 +49,8 @@ Synthèse au 2026-12-13 : dépôt `light-sdk` 0.4.4 (README « Submitting Your T
 - [x] README public : description, vie privée, données OMS (pas un avis médical), licence MIT
 - [x] Captures 1080 × 1240 dans `captures/submit/` (exclues de git, restent sur le Mac)
 - [x] Test de la build release sur le LP3 par Gauthier le 2026-12-13 (saisie, édition, suppression, tendances, unités, mode avion), dossier Tool Manager lisible et restauration vérifiée
-- [ ] PR de l'étape 4 mergée sur `main`
-- [ ] Dépôt public (accord Gauthier), tag `v1.0.0`
-- [ ] Tool créé sur le dashboard, images ajoutées, build soumise
-- [ ] Build réussie, version approuvée et visible sur tools.thelightphone.com
+- [x] PR de l'étape 4 mergée sur `main` (#3, fcd04bc)
+- [x] Dépôt public (accord Gauthier), tag `v1.0.0` (2026-12-13)
+- [x] Tool créé sur le dashboard (tags Parental et Health & Fitness), 3 images ajoutées, build `v1.0.0` soumise
+- [x] Build réussie (version 1, « pending approval », 2026-12-13)
+- [ ] Version approuvée et visible sur tools.thelightphone.com
