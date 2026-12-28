@@ -14,11 +14,11 @@ import com.thelightphone.toolmanager.FileBrowserSpec
 object BabylogEntryPoint : LightEntryPoint {
     override fun getToolManagerManifest(): ClientToolManifest =
         ClientToolManifest(
-            title = "Baby Log",
+            title = "Babylog",
             roots = listOf(
                 ClientLeafNode(
                     FileBrowserSpec(
-                        label = "Baby Log",
+                        label = "Babylog",
                         // One segment only: the Tool Manager rejects paths with a slash.
                         path = EventRepository.DIR,
                         headerText = "One file per month of entries, plus your settings. " +
@@ -51,7 +51,7 @@ class Babylog private constructor(share: LightFileShare) {
 
     companion object {
         /** Keep in step with versionName in lighttool.toml. */
-        const val VERSION = "1.0.0"
+        const val VERSION = "1.0.1"
         const val SOURCE = "github.com/gauthierhien/babylog-app-lightos"
 
         @Volatile private var instance: Babylog? = null
