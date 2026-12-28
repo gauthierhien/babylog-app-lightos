@@ -1,4 +1,4 @@
-# Baby Log
+# Babylog
 
 A quiet log of your baby's naps, nights, feeds and diapers, with a timeline of the day and trends over a week or a month.
 
@@ -8,7 +8,7 @@ A quiet log of your baby's naps, nights, feeds and diapers, with a timeline of t
   <img src="screenshots/5-growth.png" width="32%" alt="Weigh-ins on the WHO growth curves">
 </p>
 
-**[Get Baby Log on the Light Tool Library](https://tools.thelightphone.com/tools/gauthierhien-baby-log)**
+**[Get Babylog on the Light Tool Library](https://tools.thelightphone.com/tools/gauthierhien-baby-log)**
 
 ## What it does
 
@@ -24,7 +24,7 @@ A quiet log of your baby's naps, nights, feeds and diapers, with a timeline of t
 
 Everything you log stays on your phone, in the tool's folder (visible in the Light Tool Manager, and included in your LightOS backups). There is no account, no analytics and no tracking, and the tool makes no network request at all.
 
-`tool/lighttool.toml` declares no permission and the tool's code has no network access. (The final APK still lists Android's `INTERNET` permission because libraries of the Light SDK itself declare it; Baby Log never uses it.)
+`tool/lighttool.toml` declares no permission and the tool's code has no network access. (The final APK still lists Android's `INTERNET` permission because libraries of the Light SDK itself declare it; Babylog never uses it.)
 
 ## Growth data
 
@@ -42,7 +42,7 @@ The APK is written to `tool/build/outputs/apk/debug/`. To put it on a Light Phon
 
 ## Built with the Light SDK
 
-Baby Log is a community tool for LightOS, not made by Light. Its code is in [`tool/`](tool). The rest of this repository is the [Light SDK](https://github.com/lightphone/light-sdk) it is built against; to make your own tool, start there.
+Babylog is a community tool for LightOS, not made by Light. Its code is in [`tool/`](tool). The rest of this repository is the [Light SDK](https://github.com/lightphone/light-sdk) it is built against; to make your own tool, start there.
 
 ## License
 

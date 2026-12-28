@@ -1,6 +1,6 @@
 # Babylog for LightOS
 
-This repo is a clone of [lightphone/light-sdk](https://github.com/lightphone/light-sdk) (remote `upstream`, SDK 0.4.4). Babylog lives only in `tool/` (`com.gauthierhien.babylog`); everything else is the SDK and stays untouched so `git pull upstream main` keeps working. Always pass `-R gauthierhien/babylog-app-lightos` to `gh` (plain `gh` resolves to upstream). Commits use code@hien.design (repo-local git config).
+This repo is a clone of [lightphone/light-sdk](https://github.com/lightphone/light-sdk) (remote `upstream`, SDK 0.4.8). Babylog lives only in `tool/` (`com.gauthierhien.babylog`); everything else is the SDK and stays untouched so `git pull upstream main` keeps working. Always pass `-R gauthierhien/babylog-app-lightos` to `gh` (plain `gh` resolves to upstream). Commits use code@hien.design (repo-local git config).
 
 `README.md` (with `screenshots/`) presents the tool and is ours: keep our version on upstream merges.
 
@@ -19,7 +19,7 @@ $ANDROID_HOME/emulator/emulator -avd LP3 -no-audio -no-snapshot-save &
 $ANDROID_HOME/platform-tools/adb install -r tool/build/outputs/apk/debug/tool-debug.apk
 ```
 
-Light Phone III (USB cable, Tool Manager open): `./gradlew :tool:assembleDebug && python3 tool/scripts/upload_tool.py http://lightphone-4422.local:54448 device/auth-key.txt`. Quit and relaunch the phone's Tool Manager after an install so it picks up the Baby Log folder. Shut the emulator down when done (`adb emu kill`).
+Light Phone III (USB cable, Tool Manager open): `./gradlew :tool:assembleDebug && python3 tool/scripts/upload_tool.py http://lightphone-4422.local:54448 device/auth-key.txt`. Quit and relaunch the phone's Tool Manager after an install so it picks up the Babylog folder. Shut the emulator down when done (`adb emu kill`).
 
 ## Code layout
 

@@ -4,13 +4,13 @@ Synthèse au 2026-12-13 : dépôt `light-sdk` 0.4.4 (README « Submitting Your T
 
 ## Conditions d'acceptation (TOOL_GUIDELINES.md)
 
-- **Intentionnalité** : objectif clair, usage volontaire, rien qui pousse à revenir vérifier sans cesse, pas de flux infini. Baby Log : on ouvre le tool pour noter un événement ou relire la journée ; pas de notification, pas de recommandation de sieste.
-- **Vie privée** : aucune analytics, aucun suivi, aucune collecte ; tout ce qui sort de l'appareil doit être annoncé. Baby Log : rien ne sort du téléphone, aucune requête réseau. Les données restent dans le dossier du tool (visible dans le Tool Manager).
+- **Intentionnalité** : objectif clair, usage volontaire, rien qui pousse à revenir vérifier sans cesse, pas de flux infini. Babylog : on ouvre le tool pour noter un événement ou relire la journée ; pas de notification, pas de recommandation de sieste.
+- **Vie privée** : aucune analytics, aucun suivi, aucune collecte ; tout ce qui sort de l'appareil doit être annoncé. Babylog : rien ne sort du téléphone, aucune requête réseau. Les données restent dans le dossier du tool (visible dans le Tool Manager).
 - **Pas de publicité.**
 - **Open source** : dépôt GitHub **public** obligatoire ; Light construit et signe depuis un commit public et archive la source.
-- **SDK** : construit avec le Light SDK, dernière version au moment de la soumission (vérifier `upstream` avant de soumettre). Dépendances limitées à l'allowlist du plugin. Baby Log ne déclare aucune permission (`permissions = []`).
+- **SDK** : construit avec le Light SDK, dernière version au moment de la soumission (vérifier `upstream` avant de soumettre). Dépendances limitées à l'allowlist du plugin. Babylog ne déclare aucune permission (`permissions = []`).
 - **Design** : suivre la philosophie LightOS (composants de l'UI kit, sobriété). Critère subjectif, Light peut faire des retours.
-- **Longévité** : favoriser le local plutôt qu'Internet. Baby Log fonctionne entièrement hors ligne ; les courbes OMS sont embarquées dans le tool.
+- **Longévité** : favoriser le local plutôt qu'Internet. Babylog fonctionne entièrement hors ligne ; les courbes OMS sont embarquées dans le tool.
 - **Légal** : pas de zone grise vis-à-vis de conditions de tiers (pas de logos de marques). Les courbes de croissance citent leur source (OMS, 2006) et sont présentées comme une référence, pas un avis médical.
 - L'acceptation reste à la seule discrétion de Light.
 
@@ -18,7 +18,7 @@ Synthèse au 2026-12-13 : dépôt `light-sdk` 0.4.4 (README « Submitting Your T
 
 - Fichiers lus par le build server : `gradle.properties` (racine, `sdkVersion`), `tool/lighttool.toml`, `tool/build.gradle.kts`, `tool/src/main/`. Le reste est ignoré, le tool est compilé contre une copie figée du SDK, hors ligne.
 - `id` unique et définitif (`com.gauthierhien.babylog`), hors des espaces `lightphone` / `thelightphone`.
-- `label` : 1 à 50 caractères (« Baby Log »).
+- `label` : 1 à 50 caractères (« Babylog »).
 - `versionName` semver strict (`1.0.0`), `versionCode` strictement supérieur à la dernière version publiée (`1` pour la première).
 - `serverPackage = "com.lightos"` dans le commit soumis (pas la valeur de l'émulateur, laissée en commentaire).
 

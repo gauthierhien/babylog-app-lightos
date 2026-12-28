@@ -140,7 +140,7 @@ class AboutScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, About
                     modifier = Modifier.padding(top = 0.6f.gridUnitsAsDp()),
                     verticalArrangement = Arrangement.spacedBy(1f.gridUnitsAsDp()),
                 ) {
-                    LightText(text = "Baby Log ${Babylog.VERSION}", variant = LightTextVariant.Heading)
+                    LightText(text = "Babylog ${Babylog.VERSION}", variant = LightTextVariant.Heading)
                     LightText(
                         text = "A quiet log of naps, nights, feeds and diapers, with a timeline of the day and trends over a week or a month.",
                         variant = LightTextVariant.Copy,
@@ -150,7 +150,7 @@ class AboutScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, About
                         variant = LightTextVariant.Copy,
                     )
                     LightText(
-                        text = "No data leaves this phone. Entries are stored in the Baby Log folder of the Tool Manager " +
+                        text = "No data leaves this phone. Entries are stored in the Babylog folder of the Tool Manager " +
                             "and in your LightOS backups. No account, no tracking, no network.",
                         variant = LightTextVariant.Copy,
                     )

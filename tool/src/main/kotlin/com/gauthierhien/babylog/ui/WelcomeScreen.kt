@@ -46,7 +46,7 @@ class WelcomeScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Wel
                     modifier = Modifier.padding(top = 1f.gridUnitsAsDp(), bottom = SCROLL_END_UNITS.gridUnitsAsDp()),
                     verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp()),
                 ) {
-                    LightText(text = "Welcome to Baby Log", variant = LightTextVariant.Heading)
+                    LightText(text = "Welcome to Babylog", variant = LightTextVariant.Heading)
                     LightText(
                         text = "A few details to set up the timeline and growth curves. You can change them later in Settings.",
                         variant = LightTextVariant.Copy,
